@@ -124,15 +124,23 @@
       </div>
     </section>
 
-    <!-- 3. DOOMSDAY & EVENTS PAGE (3 Layers: bg-static, bg-parallax, uploaded notebook paper) -->
+   <!-- 3. DOOMSDAY & EVENTS PAGE -->
     <section class="view paper-view" data-view-panel="events" aria-label="Doomsday and Events" hidden>
       <div class="paper-sheet" style="--paper-img: url('./assets/paper-events.png');">
         <div class="paper-bounds">
-          <button type="button" class="notebook-toggle" id="notebookToggle" data-page="doomsday">
-            <img id="notebookImg" src="./assets/counter-doomsday.png" alt="Notebook Counter" />
-            <span class="notebook-count" id="notebookCount"></span>
-            <span class="notebook-label" id="notebookLabel"></span>
+          <div class="events-stage" id="eventsStage" data-step="cover">
+            <img id="eventsCoverImg" src="./assets/paper-events.png" alt="Events Cover" />
+            <div class="notebook-wrap" id="notebookWrap" hidden>
+              <img id="notebookImg" src="./assets/counter-doomsday.png" alt="Notebook Counter" />
+              <span class="notebook-count" id="notebookCount"></span>
+              <span class="notebook-label" id="notebookLabel"></span>
+            </div>
+          </div>
+
+          <button type="button" class="img-btn events-next-btn" id="eventsNextBtn" aria-label="Reveal or flip counter">
+            <img src="./assets/btn-events-flip.png" alt="Next Page" />
           </button>
+
           <ul class="event-list" id="sluEventsList"></ul>
         </div>
       </div>

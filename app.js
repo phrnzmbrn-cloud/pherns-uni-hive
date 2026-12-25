@@ -1,5 +1,5 @@
 const CONFIG = {
-  storageKey: "pherns_uni_hive_v3",
+  storageKey: "pherns_uni_hive_v4",
   coursePortalUrl: "https://portal.slu.edu.ph",
   googleCalendarUrl: "https://calendar.google.com",
   semesterEndDate: "2027-05-22", // End of Final Exams (SLU AY 2026-2027 Second Semester)
@@ -14,8 +14,8 @@ const CONFIG = {
     { name: "Preliminary Exams", date: "2027-02-16" },
     { name: "iCREaTe 2027", date: "2027-03-15" },
     { name: "Midterm Exams", date: "2027-04-05" },
-    { name: "Final Exams", date: "2027-05-17" },
-    { name: "Drama Fest / Add Custom Event", date: "2027-05-03" }
+    { name: "Drama Fest / Add Custom Event", date: "2027-05-03" },
+    { name: "Final Exams", date: "2027-05-17" }
   ],
   // Replace with your real Google Drive folder URLs and direct/public preview URLs for daily random pick
   driveFolders: [
@@ -26,7 +26,7 @@ const CONFIG = {
   featuredPhotos: [
     { src: "./assets/box-open.png", caption: "Desk Archive #1" },
     { src: "./assets/page-course.png", caption: "Course Sheet #2" },
-    { src: "./assets/paper-events.png", caption: "Notebook #3" }
+    { src: "./assets/paper-events.jpg", caption: "Notebook #3" }
   ]
 };
 
@@ -77,13 +77,23 @@ function updateCounters() {
   const count = Math.max(0, daysFromToday(targetDate));
 
   document.getElementById("notebookImg").src = isDoomsday
-    ? "./assets/counter-doomsday.png"
-    : "./assets/counter-freedom.png";
+    ? "./assets/counter-doomsday.jpg"
+    : "./assets/counter-freedom.jpg";
   document.getElementById("notebookCount").textContent = String(count);
   document.getElementById("notebookLabel").textContent = isDoomsday
     ? `DOOMSDAY: ${next.label}`
     : "FREEDOM";
 }
+
+document.getElementById("btnDoomsday").addEventListener("click", () => {
+  eventsStep = "doomsday";
+  updateCounters();
+});
+
+document.getElementById("btnFreedom").addEventListener("click", () => {
+  eventsStep = "freedom";
+  updateCounters();
+});
 
 document.getElementById("eventsNextBtn").addEventListener("click", () => {
   if (eventsStep === "cover") eventsStep = "doomsday";
@@ -272,7 +282,7 @@ function renderArchive() {
     .join("");
 }
 
-// Graceful fallback indicator if any PNG asset is missing or misnamed in assets/
+// Graceful fallback indicator if any PNG/JPG asset is missing or misnamed in assets/
 document.querySelectorAll("img").forEach((img) => {
   img.addEventListener("error", () => {
     img.dataset.missing = "true";
@@ -292,3 +302,4 @@ renderArchive();
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) updateCounters();
 });
+```[cite: 4, 5, 6]

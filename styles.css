@@ -33,68 +33,47 @@ html, body {
 
 .hud {
   position: sticky;
-  top: 12px;
+  top: 10px;
   z-index: 900;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   max-width: 960px;
-  margin: 0 auto 12px;
+  margin: 0 auto 8px;
 }
 
-.img-btn {
-  display: inline-block;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
+.home-btn {
+  width: min(360px, 84vw);
 }
 
-.img-btn img {
-  display: block;
-  width: 100%;
-  height: auto;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
-.home-btn { width: clamp(140px, 34vw, 240px); }
-
-.closest-event {
-  margin: 0;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.88);
-  font-weight: 700;
-  font-size: clamp(0.8rem, 1.6vw, 1rem);
-}
-
-/* Responsive frame for mobile, iPad, and desktop */
-.desk-frame {
-  position: relative;
-  width: 100%;
-  max-width: 540px;
-  aspect-ratio: 9 / 16;
-  margin: 0 auto;
-}
-
-@media (min-width: 768px) {
-  .desk-frame {
-    max-width: 820px;
-    aspect-ratio: 4 / 3;
-  }
-}
-
-.under-box-cloth {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  z-index: 1;
+/* Hide under-box items while the tin is closed */
+body[data-box="closed"] .under-box-pool {
+  opacity: 0;
+  visibility: hidden;
   pointer-events: none;
 }
+
+body[data-box="open"] .under-box-pool {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.under-box-pool .draggable {
+  z-index: 14;
+}
+
+/* Tune draggables to cluster inside the open tin's bottom compartment */
+.draggable {
+  width: clamp(64px, 16vw, 128px);
+}
+
+.item-key      { left: 20%; top: 58%; --z: 20; }
+.item-medicine { left: 22%; top: 68%; --z: 21; }
+.item-calendar { left: 53%; top: 68%; --z: 22; }
+.item-ace      { left: 31%; top: 79%; --z: 23; }
+.item-film     { left: 56%; top: 79%; --z: 24; }
 
 .box-toggle {
   position: relative;

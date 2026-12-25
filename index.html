@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Pherns Uni Hive</title>
   <link rel="stylesheet" href="./styles.css?v=20261226-3" />
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Pherns Uni Hive</title>
+  <link rel="stylesheet" href="./styles.css?v=20261226-4" />
 </head>
 <body data-view="home" data-box="closed">
-  <!-- Layer 1: Static background -->
   <div class="bg-layer bg-static" aria-hidden="true"></div>
-
-  <!-- Layer 2: Scrolling / parallax background -->
   <div class="bg-layer bg-parallax" data-parallax aria-hidden="true"></div>
 
-  <!-- Scrollable stage (supports mobile, iPad, and desktop framing) -->
   <main class="stage" id="stage">
-    <!-- Top HUD: Pherns Uni Hive acts as Home on sub-pages, Reset/Close Box on Home -->
     <header class="hud">
       <button type="button" class="img-btn home-btn" id="homeResetBtn" aria-label="Home or Reset Box">
         <img src="./assets/btn-home.png" alt="Pherns Uni Hive" />
@@ -23,84 +23,31 @@
       <p class="closest-event" id="closestEventLabel" aria-live="polite"></p>
     </header>
 
-    <!-- HOME VIEW -->
     <section class="view active" data-view-panel="home" aria-label="Home">
       <div class="desk-frame">
-        <!-- Layer beneath the tin/box (non-interactive) -->
         <img class="under-box-cloth" src="./assets/under-box-cloth.png" alt="" aria-hidden="true" />
 
-        <!-- Hidden beneath open box: 4. Ace Card (To-Do) & 5. Film (Drive Archive) -->
         <div class="under-box-pool" id="underBoxPool">
-          <button
-            type="button"
-            class="draggable img-btn item-ace"
-            data-id="ace"
-            data-type="view"
-            data-target="todo"
-            data-drag-threshold="8"
-            style="--x: 14%; --y: 66%; --z: 10;"
-            aria-label="Ace Card - To-Do List"
-          >
+          <button type="button" class="draggable img-btn item-ace" data-id="ace" data-type="view" data-target="todo" data-drag-threshold="8" aria-label="Ace Card - To-Do List">
             <img src="./assets/btn-ace.png" alt="" />
           </button>
-
-          <button
-            type="button"
-            class="draggable img-btn item-film"
-            data-id="film"
-            data-type="view"
-            data-target="archive"
-            data-drag-threshold="8"
-            style="--x: 58%; --y: 72%; --z: 11;"
-            aria-label="Film Strip - College Archive"
-          >
+          <button type="button" class="draggable img-btn item-film" data-id="film" data-type="view" data-target="archive" data-drag-threshold="8" aria-label="Film Strip - College Archive">
             <img src="./assets/btn-film.png" alt="" />
           </button>
         </div>
 
-        <!-- Box Lid Toggle: Closed -> Open -->
         <button type="button" class="img-btn box-toggle" id="boxToggleBtn" aria-label="Open Box">
           <img id="boxImage" src="./assets/box-closed.png" alt="Closed Box" />
         </button>
 
-        <!-- Inside Open Box (visible only when box is open): 1. Medicine, 2. Calendar, 3. Key -->
         <div class="box-contents" id="boxContents" hidden>
-          <button
-            type="button"
-            class="draggable img-btn item-medicine"
-            data-id="medicine"
-            data-type="view"
-            data-target="course"
-            data-drag-threshold="8"
-            style="--x: 24%; --y: 52%; --z: 20;"
-            aria-label="Medicine - Course Info"
-          >
+          <button type="button" class="draggable img-btn item-medicine" data-id="medicine" data-type="view" data-target="course" data-drag-threshold="8" aria-label="Medicine - Course Info">
             <img src="./assets/btn-medicine.png" alt="" />
           </button>
-
-          <button
-            type="button"
-            class="draggable img-btn item-calendar"
-            data-id="calendar"
-            data-type="view"
-            data-target="calendar"
-            data-drag-threshold="8"
-            style="--x: 56%; --y: 53%; --z: 21;"
-            aria-label="Calendar - Google Calendar"
-          >
+          <button type="button" class="draggable img-btn item-calendar" data-id="calendar" data-type="view" data-target="calendar" data-drag-threshold="8" aria-label="Calendar - Google Calendar">
             <img src="./assets/btn-calendar.png" alt="" />
           </button>
-
-          <button
-            type="button"
-            class="draggable img-btn item-key"
-            data-id="key"
-            data-type="view"
-            data-target="events"
-            data-drag-threshold="8"
-            style="--x: 22%; --y: 41%; --z: 22;"
-            aria-label="End Key - Doomsday and Events"
-          >
+          <button type="button" class="draggable img-btn item-key" data-id="key" data-type="view" data-target="events" data-drag-threshold="8" aria-label="End Key - Doomsday and Events">
             <img src="./assets/btn-key.png" alt="" />
           </button>
         </div>

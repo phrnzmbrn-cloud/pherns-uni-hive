@@ -32,45 +32,40 @@ const CONFIG = {
 
 const state = loadState();
 let topZ = 30;
-let notebookPage = "doomsday";
-
-function loadState() {
-  try {
-    return JSON.parse(localStorage.getItem(CONFIG.storageKey)) || {
-      positions: {},
-      todos: []
-    };
-  } catch {
-    return { positions: {}, todos: [] };
-  }
-}
-
-function saveState() {
-  localStorage.setItem(CONFIG.storageKey, JSON.stringify(state));
-}
-
-function daysFromToday(isoDate) {
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const [y, m, d] = isoDate.split("-").map(Number);
-  const target = new Date(y, m - 1, d);
-  return Math.round((target - today) / 86400000);
-}
+let eventsStep = "cover"; // "cover" -> "doomsday" -> "freedom"
 
 function updateCounters() {
   const next = CONFIG.milestones.find((m) => daysFromToday(m.date) >= 0) || CONFIG.milestones.at(-1);
   const diff = Math.max(0, daysFromToday(next.date));
   document.getElementById("closestEventLabel").textContent = `${diff} days till ${next.label}`;
 
-  const isDoomsday = notebookPage === "doomsday";
+  const coverImg = document.getElementById("eventsCoverImg");
+  const wrap = document.getElementById("notebookWrap");
+  const isCover = eventsStep === "cover";
+
+  coverImg.hidden = !isCover;
+  wrap.hidden = isCover;
+  if (isCover) return;
+
+  const isDoomsday = eventsStep === "doomsday";
   const targetDate = isDoomsday ? next.date : CONFIG.semesterEndDate;
   const count = Math.max(0, daysFromToday(targetDate));
+
   document.getElementById("notebookImg").src = isDoomsday
     ? "./assets/counter-doomsday.png"
     : "./assets/counter-freedom.png";
   document.getElementById("notebookCount").textContent = String(count);
-  document.getElementById("notebookLabel").textContent = isDoomsday ? `DOOMSDAY: ${next.label}` : "FREEDOM";
+  document.getElementById("notebookLabel").textContent = isDoomsday
+    ? `DOOMSDAY: ${next.label}`
+    : "FREEDOM";
 }
+
+document.getElementById("eventsNextBtn").addEventListener("click", () => {
+  if (eventsStep === "cover") eventsStep = "doomsday";
+  else if (eventsStep === "doomsday") eventsStep = "freedom";
+  else eventsStep = "doomsday";
+  updateCounters();
+});
 
 function setView(viewName) {
   document.body.dataset.view = viewName;

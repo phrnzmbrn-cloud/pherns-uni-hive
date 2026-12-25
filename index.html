@@ -187,31 +187,3 @@
   <script src="./app.js?v=20261226-9" defer></script>
 </body>
 </html>
-```[cite: 12]
-
-### `styles.css`
-```css
-*, *::before, *::after { box-sizing: border-box; }
-
-html, body {
-  margin: 0;
-  min-height: 100%;
-  overflow-x: hidden;
-  font-family: system-ui, -apple-system, sans-serif;
-}
-
-/* Layer 1: Static BG */
-.bg-static {
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  background: url("./assets/bg-static.png") center / cover no-repeat;
-}
-
-/* Layer 2: Smaller Parallax BG so separation over Layer 1 is clearly visible */
-.bg-parallax {
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  width: min(92vw, 760px);
-  height: min(76vh, 680px);

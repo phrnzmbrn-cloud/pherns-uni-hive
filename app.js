@@ -173,8 +173,10 @@ window.addEventListener("scroll", () => {
 }, { passive: true });
 
 // Notebook 2-page toggle
-document.getElementById("notebookToggle").addEventListener("click", () => {
-  notebookPage = notebookPage === "doomsday" ? "freedom" : "doomsday";
+document.getElementById("eventsNextBtn").addEventListener("click", () => {
+  if (eventsStep === "cover") eventsStep = "doomsday";
+  else if (eventsStep === "doomsday") eventsStep = "freedom";
+  else eventsStep = "doomsday";
   updateCounters();
 });
 

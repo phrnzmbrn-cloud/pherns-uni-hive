@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Pherns Uni Hive</title>
+  <link rel="stylesheet" href="./styles.css?v=20261226" />
+</head>
+<body data-view="home" data-box="closed">
+  <!-- Layer 1: Static background -->
+  <div class="bg-layer bg-static" aria-hidden="true"></div>
+
+  <!-- Layer 2: Scrolling / parallax background -->
+  <div class="bg-layer bg-parallax" data-parallax aria-hidden="true"></div>
+
+  <!-- Scrollable stage (supports mobile, iPad, and desktop framing) -->
+  <main class="stage" id="stage">
+    <!-- Top HUD: Pherns Uni Hive acts as Home on sub-pages, Reset/Close Box on Home -->
+    <header class="hud">
+      <button type="button" class="img-btn home-btn" id="homeResetBtn" aria-label="Home or Reset Box">
+        <img src="./assets/btn-home.png" alt="Pherns Uni Hive" />
+      </button>
+      <p class="closest-event" id="closestEventLabel" aria-live="polite"></p>
+    </header>
+
+    <!-- HOME VIEW -->
+    <section class="view active" data-view-panel="home" aria-label="Home">
+      <div class="desk-frame">
+        <!-- Hidden beneath open box: 4. Ace Card (To-Do) & 5. Film (Drive Archive) -->
+        <div class="under-box-pool" id="underBoxPool">
+          <button
+            type="button"
+            class="draggable img-btn item-ace"
+            data-id="ace"
+            data-type="view"
+            data-target="todo"
+            data-drag-threshold="8"
+            style="--x: 14%; --y: 66%; --z: 10;"
+            aria-label="Ace Card - To-Do List"
+          >
+            <img src="./assets/btn-ace.png" alt="" />
+          </button>
+
+          <button
+            type="button"
+            class="draggable img-btn item-film"
+            data-id="film"
+            data-type="view"
+            data-target="archive"
+            data-drag-threshold="8"
+            style="--x: 58%; --y: 72%; --z: 11;"
+            aria-label="Film Strip - College Archive"
+          >
+            <img src="./assets/btn-film.png" alt="" />
+          </button>
+        </div>
+
+        <!-- Box Lid Toggle: Closed -> Open -->
+        <button type="button" class="img-btn box-toggle" id="boxToggleBtn" aria-label="Open Box">
+          <img id="boxImage" src="./assets/box-closed.png" alt="Closed Box" />
+        </button>
+
+        <!-- Inside Open Box (visible only when box is open): 1. Medicine, 2. Calendar, 3. Key -->
+        <div class="box-contents" id="boxContents" hidden>
+          <button
+            type="button"
+            class="draggable img-btn item-medicine"
+            data-id="medicine"
+            data-type="view"
+            data-target="course"
+            data-drag-threshold="8"
+            style="--x: 24%; --y: 52%; --z: 20;"
+            aria-label="Medicine - Course Info"
+          >
+            <img src="./assets/btn-medicine.png" alt="" />
+          </button>
+
+          <button
+            type="button"
+            class="draggable img-btn item-calendar"
+            data-id="calendar"
+            data-type="view"
+            data-target="calendar"
+            data-drag-threshold="8"
+            style="--x: 56%; --y: 53%; --z: 21;"
+            aria-label="Calendar - Google Calendar"
+          >
+            <img src="./assets/btn-calendar.png" alt="" />
+          </button>
+
+          <button
+            type="button"
+            class="draggable img-btn item-key"
+            data-id="key"
+            data-type="view"
+            data-target="events"
+            data-drag-threshold="8"
+            style="--x: 22%; --y: 41%; --z: 22;"
+            aria-label="End Key - Doomsday and Events"
+          >
+            <img src="./assets/btn-key.png" alt="" />
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. COURSE INFO PAGE -->
+    <section class="view" data-view-panel="course" aria-label="Course Info" hidden>
+      <div class="page-stack">
+        <img class="full-page-art" src="./assets/page-course.png" alt="Course Info Sheet" />
+        <a class="img-btn cta-btn" id="coursePortalLink" href="https://portal.slu.edu.ph" target="_blank" rel="noopener">
+          <img src="./assets/page-course-cta.png" alt="Open Course Portal" />
+        </a>
+      </div>
+    </section>
+
+    <!-- 2. CALENDAR PAGE -->
+    <section class="view" data-view-panel="calendar" aria-label="Calendar" hidden>
+      <div class="page-stack">
+        <img class="full-page-art" src="./assets/page-calendar.png" alt="Calendar Sheet" />
+        <a class="img-btn cta-btn" id="gcalLink" href="https://calendar.google.com" target="_blank" rel="noopener">
+          <img src="./assets/page-calendar-cta.png" alt="Open Google Calendar" />
+        </a>
+      </div>
+    </section>
+
+    <!-- 3. DOOMSDAY & EVENTS PAGE (3 Layers: bg-static, bg-parallax, uploaded notebook paper) -->
+    <section class="view paper-view" data-view-panel="events" aria-label="Doomsday and Events" hidden>
+      <div class="paper-sheet" style="--paper-img: url('./assets/paper-events.png');">
+        <div class="paper-bounds">
+          <button type="button" class="notebook-toggle" id="notebookToggle" data-page="doomsday">
+            <img id="notebookImg" src="./assets/counter-doomsday.png" alt="Notebook Counter" />
+            <span class="notebook-count" id="notebookCount"></span>
+            <span class="notebook-label" id="notebookLabel"></span>
+          </button>
+          <ul class="event-list" id="sluEventsList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. COLOR-CODED TO-DO LIST PAGE (3 Layers + 3 Priorities + Due Date + Checkmark) -->
+    <section class="view paper-view" data-view-panel="todo" aria-label="To-Do List" hidden>
+      <div class="paper-sheet" style="--paper-img: url('./assets/paper-todo.png');">
+        <div class="paper-bounds">
+          <form class="todo-form" id="todoForm">
+            <input type="text" id="todoText" placeholder="Add task..." required />
+            <input type="date" id="todoDue" aria-label="Due date" />
+            <select id="todoPriority" aria-label="Priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+            <button type="submit">Add</button>
+          </form>
+          <ul class="todo-list" id="todoList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. GOOGLE DRIVE COLLEGE ARCHIVE PAGE -->
+    <section class="view" data-view-panel="archive" aria-label="College Archive" hidden>
+      <div class="archive-panel">
+        <figure class="featured-photo-card" id="featuredPhotoCard">
+          <img id="featuredPhotoImg" alt="Daily Featured Archive Photo" />
+          <figcaption id="featuredPhotoCaption"></figcaption>
+        </figure>
+        <div class="folder-grid" id="driveFolders"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js?v=20261226" defer></script>
+</body>
+</html>

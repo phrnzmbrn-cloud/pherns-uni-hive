@@ -74,8 +74,8 @@ html, body {
 .home-btn {
   position: relative;
   z-index: 901;
-  width: min(300px, 76vw);
-  max-height: 112px;
+  width: min(440px, 92vw);
+  max-height: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -83,9 +83,9 @@ html, body {
 }
 
 .home-btn img {
-  width: auto;
+  width: 100%;
   max-width: 100%;
-  max-height: 112px;
+  max-height: 220px;
   height: auto;
   object-fit: contain;
   pointer-events: none;
@@ -173,11 +173,11 @@ body[data-box="open"] .under-box-pool {
 }
 
 /* Contained inside the lower compartment of the open tin */
-.item-key      { --x: 20%; --y: 58%; --z: 20; }
-.item-medicine { --x: 22%; --y: 68%; --z: 21; }
-.item-calendar { --x: 53%; --y: 68%; --z: 22; }
-.item-ace      { --x: 31%; --y: 79%; --z: 23; }
-.item-film     { --x: 56%; --y: 79%; --z: 24; }
+.item-key      { --x: 22%; --y: 57%; --z: 20; }
+.item-medicine { --x: 24%; --y: 67%; --z: 21; }
+.item-calendar { --x: 52%; --y: 67%; --z: 22; }
+.item-ace      { --x: 29%; --y: 78%; --z: 23; }
+.item-film     { --x: 55%; --y: 78%; --z: 24; }
 
 /* Desktop-only hover scale */
 @media (hover: hover) and (pointer: fine) {
@@ -248,6 +248,17 @@ body[data-box="open"] .under-box-pool {
 
 .notebook-count { top: 38%; font-size: clamp(1.5rem, 5vw, 3rem); }
 .notebook-label { top: 62%; font-size: clamp(0.85rem, 2.2vw, 1.25rem); }
+
+.events-mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.events-mode-btn {
+  width: min(190px, 42vw);
+}
 
 .events-next-btn { width: min(240px, 70vw); align-self: center; }
 
@@ -338,6 +349,7 @@ body[data-box="open"] .under-box-pool {
 .view:not([hidden]) .archive-panel,
 .view:not([hidden]) .hud .img-btn,
 .view:not([hidden]) .cta-btn,
+.view:not([hidden]) .events-mode-btn,
 .view:not([hidden]) .events-next-btn {
   animation: floatUp 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -359,6 +371,7 @@ body[data-box="open"] .under-box-pool .item-film   { animation-delay: 240ms; }
   .view:not([hidden]) .archive-panel,
   .view:not([hidden]) .hud .img-btn,
   .view:not([hidden]) .cta-btn,
+  .view:not([hidden]) .events-mode-btn,
   .view:not([hidden]) .events-next-btn,
   body[data-box="open"] .box-contents .draggable,
   body[data-box="open"] .under-box-pool .draggable {

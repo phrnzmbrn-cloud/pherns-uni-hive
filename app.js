@@ -1,5 +1,100 @@
-const CONFIG = {
-  storageKey: "pherns_uni_hive_v1",
+.hud {
+  position: sticky;
+  top: 10px;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 960px;
+  margin: 0 auto 8px;
+}
+
+.home-btn {
+  width: min(360px, 84vw);
+}
+
+.closest-event {
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  font-weight: 700;
+  font-size: clamp(0.8rem, 1.6vw, 1rem);
+}
+
+.desk-frame {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  aspect-ratio: 9 / 16;
+  margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+  .desk-frame {
+    max-width: 820px;
+    aspect-ratio: 4 / 3;
+  }
+}
+
+.under-box-cloth {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.box-toggle {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+}
+
+.box-toggle img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.box-contents[hidden] { display: none; }
+
+body[data-box="closed"] .under-box-pool {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+body[data-box="open"] .under-box-pool {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.under-box-pool .draggable {
+  z-index: 14;
+}
+
+.draggable {
+  position: absolute;
+  left: var(--x, 20%);
+  top: var(--y, 20%);
+  z-index: var(--z, 20);
+  width: clamp(64px, 16vw, 128px);
+  touch-action: none;
+  transform: translate3d(0, 0, 0) scale(var(--hover-scale, 1));
+  transition: transform 140ms ease;
+}
+
+.item-key      { --x: 20%; --y: 58%; --z: 20; }
+.item-medicine { --x: 22%; --y: 68%; --z: 21; }
+.item-calendar { --x: 53%; --y: 68%; --z: 22; }
+.item-ace      { --x: 31%; --y: 79%; --z: 23; }
+.item-film     { --x: 56%; --y: 79%; --z: 24; }
   coursePortalUrl: "https://portal.slu.edu.ph",
   googleCalendarUrl: "https://calendar.google.com",
   semesterEndDate: "2027-05-22", // End of Final Exams (SLU AY 2026-2027 Second Semester)

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Pherns Uni Hive</title>
-  <link rel="stylesheet" href="./styles.css?v=20261226-7" />
+  <link rel="stylesheet" href="./styles.css?v=20261226-9" />
 </head>
 <body data-view="home" data-box="closed">
   <!-- Layer 1: Static background -->
@@ -124,15 +124,24 @@
 
     <!-- 3. DOOMSDAY & EVENTS PAGE -->
     <section class="view paper-view" data-view-panel="events" aria-label="Doomsday and Events" hidden>
-      <div class="paper-sheet" style="--paper-img: url('./assets/paper-events.png');">
+      <div class="paper-sheet" style="--paper-img: url('./assets/paper-events.jpg');">
         <div class="paper-bounds">
           <div class="events-stage" id="eventsStage" data-step="cover">
-            <img id="eventsCoverImg" src="./assets/paper-events.png" alt="Events Cover" />
+            <img id="eventsCoverImg" src="./assets/paper-events.jpg" alt="Events Cover" />
             <div class="notebook-wrap" id="notebookWrap" hidden>
-              <img id="notebookImg" src="./assets/counter-doomsday.png" alt="Notebook Counter" />
+              <img id="notebookImg" src="./assets/counter-doomsday.jpg" alt="Notebook Counter" />
               <span class="notebook-count" id="notebookCount"></span>
               <span class="notebook-label" id="notebookLabel"></span>
             </div>
+          </div>
+
+          <div class="events-mode-row">
+            <button type="button" class="img-btn events-mode-btn" id="btnDoomsday" aria-label="Doomsday Counter">
+              <img src="./assets/btn-doomsday.jpg" alt="Doomsday" />
+            </button>
+            <button type="button" class="img-btn events-mode-btn" id="btnFreedom" aria-label="Freedom Counter">
+              <img src="./assets/btn-freedom.jpg" alt="Freedom" />
+            </button>
           </div>
 
           <button type="button" class="img-btn events-next-btn" id="eventsNextBtn" aria-label="Reveal or flip counter">
@@ -146,7 +155,7 @@
 
     <!-- 4. COLOR-CODED TO-DO LIST PAGE -->
     <section class="view paper-view" data-view-panel="todo" aria-label="To-Do List" hidden>
-      <div class="paper-sheet" style="--paper-img: url('./assets/paper-todo.png');">
+      <div class="paper-sheet" style="--paper-img: url('./assets/paper-todo.jpg');">
         <div class="paper-bounds">
           <form class="todo-form" id="todoForm">
             <input type="text" id="todoText" placeholder="Add task..." required />
@@ -175,6 +184,34 @@
     </section>
   </main>
 
-  <script src="./app.js?v=20261226-7" defer></script>
+  <script src="./app.js?v=20261226-9" defer></script>
 </body>
 </html>
+```[cite: 12]
+
+### `styles.css`
+```css
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  overflow-x: hidden;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* Layer 1: Static BG */
+.bg-static {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: url("./assets/bg-static.png") center / cover no-repeat;
+}
+
+/* Layer 2: Smaller Parallax BG so separation over Layer 1 is clearly visible */
+.bg-parallax {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: min(92vw, 760px);
+  height: min(76vh, 680px);

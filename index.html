@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Pherns Uni Hive</title>
   <link rel="stylesheet" href="./styles.css?v=20261227-11" />
-  <link rel="stylesheet" href="./home.css?v=6" />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@1,144,700,100,1&family=Fredoka:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./home.css?v=7" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@1,144,700,100,1&family=Cherry+Bomb+One&family=Fredoka:wght@400;600&display=swap" rel="stylesheet" />
 </head>
 <body data-view="home" data-box="closed">
   <!-- Layer 1: Static background -->
@@ -14,6 +14,16 @@
 
   <!-- Layer 2: Scrolling / parallax background (sized slightly smaller so separation is visible) -->
   <div class="bg-layer bg-parallax" data-parallax aria-hidden="true"></div>
+
+  <!-- Crayon grain for the countdown page -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="crayon" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="5" result="d" />
+      <feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -4 3.3" result="grain" />
+      <feComposite in="d" in2="grain" operator="in" />
+    </filter>
+  </svg>
 
   <div class="sparkles" aria-hidden="true"><i style="--x:3%;--y:14%;--s:34px;--d:-0s"></i><i style="--x:9%;--y:38%;--s:18px;--d:-1s"></i><i style="--x:5%;--y:63%;--s:26px;--d:-2s"></i><i style="--x:13%;--y:84%;--s:16px;--d:-3s"></i><i style="--x:17%;--y:8%;--s:14px;--d:-4s"></i><i style="--x:22%;--y:52%;--s:12px;--d:-0s"></i><i style="--x:27%;--y:91%;--s:20px;--d:-1s"></i><i style="--x:73%;--y:11%;--s:16px;--d:-2s"></i><i style="--x:78%;--y:44%;--s:12px;--d:-3s"></i><i style="--x:83%;--y:6%;--s:22px;--d:-4s"></i><i style="--x:91%;--y:27%;--s:32px;--d:-0s"></i><i style="--x:95%;--y:55%;--s:18px;--d:-1s"></i><i style="--x:87%;--y:73%;--s:28px;--d:-2s"></i><i style="--x:77%;--y:90%;--s:14px;--d:-3s"></i><i style="--x:96%;--y:88%;--s:22px;--d:-4s"></i><i style="--x:2%;--y:93%;--s:14px;--d:-0s"></i></div>
 
@@ -97,7 +107,7 @@
             <button type="submit">Add ✦</button>
           </form>
         </div>
-        <div class="nb-page nb-freedom" hidden><p id="freedomText"></p></div>
+        <div class="nb-page nb-freedom" hidden><p id="freedomText"></p><i class="ds s1"></i><i class="ds s2"></i><i class="ds s3"></i><i class="ds s4"></i><svg class="dw w1" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 20c3 0 3 5-1 5-6 0-7-11 2-11 11 0 11 17-3 17C3 31 4 6 23 7"/></svg><svg class="dw w2" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 20c3 0 3 5-1 5-6 0-7-11 2-11 11 0 11 17-3 17C3 31 4 6 23 7"/></svg></div>
       </div>
       <div class="nb-controls">
         <button type="button" id="nbHome">← Home</button>

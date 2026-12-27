@@ -161,3 +161,59 @@ body[data-box="open"] #boxImage {
 @media (prefers-reduced-motion: reduce) {
   .draggable, .home-btn { transition: none; }
 }
+
+/* ===== Drag stacking: ace and film were locked at z-index 14 ===== */
+.item-ace, .item-film { --z: 14; }
+.under-box-pool .draggable { z-index: var(--z, 14); }
+
+/* ===== Layer 2 on iPad and desktop ===== */
+@media (min-width: 768px) {
+  .bg-parallax { width: min(88vw, 1100px); }
+}
+
+/* ===== To-do window ===== */
+.todo-window {
+  max-width: 720px; margin: 0 auto; border-radius: 18px; overflow: hidden;
+  background: #fff; color: #1b1b1f; box-shadow: 0 14px 32px rgba(20, 30, 60, .25);
+}
+.win-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #e3e3e3; color: #666; }
+.win-bar i { width: 11px; height: 11px; border-radius: 50%; background: #e8445a; }
+.win-bar i:nth-child(2) { background: #f2b41c; }
+.win-bar i:nth-child(3) { background: #27a57a; }
+.win-bar span { flex: 1; height: 16px; border-radius: 99px; background: #fff; }
+.win-body { min-height: 60vh; padding: 16px; }
+.todo-head { display: flex; align-items: center; gap: 10px; }
+.todo-head h2 { margin: 0; font: italic 700 2rem Georgia, serif; }
+.todo-head select { padding: 5px 10px; border: 2px solid #1b1b1f; border-radius: 99px; background: #dbeaff; font-weight: 700; }
+.todo-head button { margin-left: auto; width: 36px; height: 36px; border: 0; border-radius: 10px; background: #1b1b2a; color: #fff; font-size: 1.4rem; }
+.todo-form { grid-template-columns: 1fr 1fr auto; margin-top: 12px; }
+.todo-form[hidden] { display: none; }
+.todo-form input, .todo-form select, .todo-form button { min-width: 0; padding: 9px; border: 1.5px solid #1b1b1f; border-radius: 10px; font-size: 16px; }
+.todo-form #todoText { grid-column: 1 / -1; }
+.todo-list { margin-top: 14px; gap: 12px; }
+.todo-item, .todo-item[data-priority] { justify-content: flex-start; gap: 12px; padding: 12px 14px; background: #fff; color: #1b1b1f; border: 2px solid #1b1b1f; border-radius: 16px; box-shadow: 0 3px 0 #1b1b1f; }
+.todo-item[data-priority="low"] small { color: #1b7a32; }
+.todo-item[data-priority="medium"] small { color: #8a6500; }
+.todo-item[data-priority="high"] small { color: #b71c1c; }
+.todo-icon { font-size: 1.7rem; }
+.todo-copy { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
+.todo-del { border: 0; background: none; color: #888; font-size: 1.4rem; }
+.todo-check { appearance: none; -webkit-appearance: none; flex: none; width: 28px; height: 28px; margin: 0; border: 2px solid #1b1b1f; border-radius: 8px; }
+.todo-check:checked { background: #1b1b2a; }
+.todo-check:checked::after { content: "✓"; display: block; color: #fff; text-align: center; line-height: 24px; }
+.todo-empty { text-align: center; color: #777; }
+
+/* ===== Music disc: half off the bottom edge ===== */
+.disc-btn {
+  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) - 52px);
+  translate: -50% 0; z-index: 950; width: 104px; height: 104px; padding: 0; border: 0;
+  border-radius: 50%; overflow: hidden; cursor: pointer; touch-action: manipulation;
+  background: radial-gradient(circle, #fff 0 6px, #2f6fd6 7px 20px, transparent 21px),
+    repeating-radial-gradient(circle, #15151c 0 3px, #2c2c38 3px 5px);
+  box-shadow: 0 0 14px rgba(20, 30, 60, .35);
+  animation: discSpin 7s linear infinite; animation-play-state: paused;
+}
+.disc-btn img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.disc-btn.playing { animation-play-state: running; }
+@keyframes discSpin { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .disc-btn { animation: none; } }

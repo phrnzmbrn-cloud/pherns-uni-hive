@@ -192,18 +192,8 @@ const QuoteStore = {
   toggle.setAttribute("aria-pressed", "false");
   const lens = make("div", "lens");
   lens.hidden = true;
-  lens.innerHTML = `<span class="lens-glass"></span><span class="lens-rim"></span><span class="lens-ring"></span>
-    <svg class="lens-handle" viewBox="0 0 60 170" aria-hidden="true">
-      <defs><linearGradient id="pk" x1="0" x2="1">
-        <stop offset="0" stop-color="#c9477f"/><stop offset=".35" stop-color="#ffd9ea"/>
-        <stop offset=".6" stop-color="#f58cbb"/><stop offset="1" stop-color="#a93568"/></linearGradient></defs>
-      <rect x="19" y="0" width="22" height="20" rx="4" fill="url(#pk)"/>
-      <rect x="16" y="18" width="28" height="7" rx="3" fill="#fbe9f2" stroke="#b8467a"/>
-      <path d="M21 25h18l4 76q1 13-13 13t-13-13z" fill="url(#pk)"/>
-      <path d="M27 32l-3 68" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
-      <path d="M30 108l8 19 21 2-16 14 5 22-18-12-18 12 5-22-16-14 21-2z" fill="url(#pk)" stroke="#fff0f7" stroke-width="2.5" stroke-linejoin="round"/>
-      <circle cx="30" cy="139" r="6" fill="#fff" opacity=".8"/>
-    </svg>`;
+  lens.innerHTML = `<span class="lens-glass"></span><span class="lens-ring"></span>
+    <img class="lens-img" src="./assets/magnifier.png" alt="" draggable="false" />`;
   document.body.append(toggle, lens);
 
   function sparkle(x, y) {

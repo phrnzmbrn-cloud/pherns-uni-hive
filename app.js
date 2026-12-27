@@ -353,7 +353,7 @@ document.querySelectorAll("img").forEach((img) => {
 });
 
 // Music: list your files here (names are case-sensitive on GitHub Pages)
-const TRACKS = ["./assets/audio/track1.mp3", "./assets/audio/track2.mp3"];
+const TRACKS = ["./assets/audio/track1.mp3"];
 const music = document.getElementById("bgMusic");
 const disc = document.getElementById("discBtn");
 let track = 0;

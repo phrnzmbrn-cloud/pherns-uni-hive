@@ -83,7 +83,8 @@ const QuoteStore = {
     const first = draw("card", CARDS);
     const rest = CARDS.filter((c) => c !== first).sort(() => Math.random() - 0.5);
     backdrop.forEach((el, i) => {
-      const q = all.find((x) => x.id === draw("quote", ids));
+      const id = draw("quote", ids);
+      const q = all.find((x) => x.id === id);
       // phones show one card (the first); wide screens show all six
       fill(el, i === 0 ? first : rest[i - 1], q.text);
     });
@@ -142,7 +143,11 @@ const QuoteStore = {
 
   async function showOne(picked) {
     const all = await quotes();
-    const q = picked || all.find((x) => x.id === draw("quote", all.map((a) => a.id)));
+    let q = picked;
+    if (!q) {
+      const id = draw("quote", all.map((a) => a.id));
+      q = all.find((x) => x.id === id);
+    }
     big.classList.remove("seen");
     fill(big, draw("card", CARDS), q.text);
     setTimeout(() => big.classList.add("seen"), 250);

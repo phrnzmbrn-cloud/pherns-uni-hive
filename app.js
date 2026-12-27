@@ -9,13 +9,22 @@ const CONFIG = {
     { label: "Final Exams", date: "2027-05-17" },
     { label: "Freedom (End of Finals)", date: "2027-05-22" }
   ],
-  events: [
-    { name: "Second Semester Starts", date: "2027-01-11" },
-    { name: "Preliminary Exams", date: "2027-02-16" },
-    { name: "iCREaTe 2027", date: "2027-03-15" },
-    { name: "Midterm Exams", date: "2027-04-05" },
-    { name: "Drama Fest / Add Custom Event", date: "2027-05-03" },
-    { name: "Final Exams", date: "2027-05-17" }
+  events: [ // SLU AY 2026-2027, second semester
+    { name: "Registration", date: "2027-01-04", end: "2027-01-09" },
+    { name: "Start of Classes", date: "2027-01-11" },
+    { name: "Chinese New Year", date: "2027-02-06" },
+    { name: "Preliminary Exams", date: "2027-02-16", end: "2027-02-23" },
+    { name: "iCREaTe 2027", date: "2027-03-15", end: "2027-03-18" },
+    { name: "Day of Pause", date: "2027-03-19" },
+    { name: "Academic Break (no classes)", date: "2027-03-20", end: "2027-03-24" },
+    { name: "Holy Week (no classes)", date: "2027-03-25", end: "2027-03-28" },
+    { name: "Midterm Exams", date: "2027-04-05", end: "2027-04-13" },
+    { name: "Araw ng Kagitingan (no classes)", date: "2027-04-09" },
+    { name: "Labor Day (no classes)", date: "2027-05-01" },
+    { name: "Internationalization Week", date: "2027-05-03", end: "2027-05-06" },
+    { name: "Gawad San Luis for Students", date: "2027-05-07" },
+    { name: "Final Exams", date: "2027-05-17", end: "2027-05-22" },
+    { name: "Baccalaureate Mass & Graduation", date: "2027-06-29", end: "2027-07-02" }
   ],
   // Replace with your real Google Drive folder URLs and direct/public preview URLs for daily random pick
   driveFolders: [
@@ -55,54 +64,112 @@ function daysFromToday(isoDate) {
 
 const state = loadState();
 let topZ = 30;
-let eventsStep = "cover"; // "cover" -> "doomsday" -> "freedom"
+
+const shortDate = (iso) =>
+  new Date(`${iso}T00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+function renderEvents() {
+  const list = document.getElementById("sluEventsList");
+  list.innerHTML = "";
+  const all = [...CONFIG.events, ...(state.customEvents || [])]
+    .sort((a, b) => a.date.localeCompare(b.date));
+  all.forEach((ev) => {
+    const li = document.createElement("li");
+    li.classList.toggle("past", daysFromToday(ev.end || ev.date) < 0);
+    const when = document.createElement("b");
+    when.textContent = shortDate(ev.date) + (ev.end ? ` – ${shortDate(ev.end)}` : "");
+    const name = document.createElement("span");
+    name.textContent = ev.name;
+    li.append(when, name);
+    if (ev.id) {
+      const del = document.createElement("button");
+      del.type = "button";
+      del.textContent = "×";
+      del.ariaLabel = `Delete ${ev.name}`;
+      del.addEventListener("click", () => {
+        state.customEvents = state.customEvents.filter((c) => c.id !== ev.id);
+        saveState();
+        renderEvents();
+      });
+      li.append(del);
+    }
+    list.append(li);
+  });
+}
 
 function updateCounters() {
   const next = CONFIG.milestones.find((m) => daysFromToday(m.date) >= 0) || CONFIG.milestones.at(-1);
-  const diff = Math.max(0, daysFromToday(next.date));
-  document.getElementById("closestEventLabel").textContent = `${diff} days till ${next.label}`;
+  const label = `${Math.max(0, daysFromToday(next.date))} days till ${next.label}`;
+  document.getElementById("closestEventLabel").textContent = label;
+  document.getElementById("nbNext").textContent = `✶ ${label} ✶`;
 
-  const coverImg = document.getElementById("eventsCoverImg");
-  const wrap = document.getElementById("notebookWrap");
-  const stage = document.getElementById("eventsStage");
-  const isCover = eventsStep === "cover";
-
-  stage.dataset.step = eventsStep;
-  coverImg.hidden = !isCover;
-  wrap.hidden = isCover;
-  if (isCover) return;
-
-  const isDoomsday = eventsStep === "doomsday";
-  const targetDate = isDoomsday ? next.date : CONFIG.semesterEndDate;
-  const count = Math.max(0, daysFromToday(targetDate));
-
-  document.getElementById("notebookImg").src = isDoomsday
-    ? "./assets/counter-doomsday.jpg"
-    : "./assets/counter-freedom.jpg";
-  document.getElementById("notebookCount").textContent = String(count);
-  document.getElementById("notebookLabel").textContent = isDoomsday
-    ? `DOOMSDAY: ${next.label}`
-    : "FREEDOM";
+  // Colour the countdown letter by letter, wrapping only between words
+  const days = Math.max(0, daysFromToday(CONFIG.semesterEndDate));
+  const text = `FREEDOM COUNTER: ${days} DAYS TILL FREE`;
+  const box = document.getElementById("freedomText");
+  box.setAttribute("aria-label", text);
+  let n = 0;
+  box.innerHTML = text.split(" ").map((word) =>
+    `<span aria-hidden="true" class="${/^\d+$/.test(word) ? "big" : ""}">${
+      [...word].map((c) => `<em class="c${n++ % 6}">${c}</em>`).join("")
+    }</span>`).join(" ");
 }
 
-document.getElementById("btnDoomsday").addEventListener("click", () => {
-  eventsStep = "doomsday";
-  updateCounters();
-});
+// Notebook: cover -> events -> countdown -> cover
+const nbPages = [...document.querySelectorAll(".nb-page")];
+let nbPage = 0;
+let flipping = false;
 
-document.getElementById("btnFreedom").addEventListener("click", () => {
-  eventsStep = "freedom";
-  updateCounters();
-});
+function showPage(i) {
+  nbPage = i;
+  nbPages.forEach((p, n) => (p.hidden = n !== i));
+  document.getElementById("nbFlip").textContent = ["Open ✦", "Next page ✦", "Close book ✦"][i];
+}
 
-document.getElementById("eventsNextBtn").addEventListener("click", () => {
-  if (eventsStep === "cover") eventsStep = "doomsday";
-  else if (eventsStep === "doomsday") eventsStep = "freedom";
-  else eventsStep = "doomsday";
-  updateCounters();
+function flipPage() {
+  if (flipping) return;
+  const next = (nbPage + 1) % nbPages.length;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return showPage(next);
+  const closing = next === 0;
+  const moving = nbPages[closing ? next : nbPage];
+  flipping = true;
+  nbPages[next].hidden = false;
+  moving.style.zIndex = 2;
+  const frames = [
+    { transform: "rotateY(0deg)", opacity: 1 },
+    { transform: "rotateY(-70deg)", opacity: 1, offset: 0.65 },
+    { transform: "rotateY(-105deg)", opacity: 0 }
+  ];
+  if (closing) frames.splice(0, 3, frames[2],
+    { transform: "rotateY(-70deg)", opacity: 1, offset: 0.35 }, frames[0]);
+  const done = () => {
+    moving.style.zIndex = "";
+    flipping = false;
+    showPage(next);
+  };
+  const anim = moving.animate(frames, { duration: 650, easing: "ease-in-out" });
+  anim.onfinish = done;
+  anim.oncancel = done;
+}
+
+document.getElementById("notebook").addEventListener("click", (e) => {
+  if (!e.target.closest("button, input, form")) flipPage();
+});
+document.getElementById("nbFlip").addEventListener("click", flipPage);
+document.getElementById("nbHome").addEventListener("click", () => setView("home"));
+document.getElementById("eventForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = document.getElementById("eventName").value.trim();
+  const date = document.getElementById("eventDate").value;
+  if (!name || !date) return;
+  state.customEvents = [...(state.customEvents || []), { id: `ev${Date.now()}`, name, date }];
+  saveState();
+  renderEvents();
+  e.target.reset();
 });
 
 function setView(viewName) {
+  if (viewName === "events") showPage(0); // always starts closed
   document.body.dataset.view = viewName;
   document.querySelectorAll("[data-view-panel]").forEach((panel) => {
     panel.hidden = panel.dataset.viewPanel !== viewName;
@@ -261,11 +328,6 @@ window.addEventListener("scroll", () => {
   });
 }, { passive: true });
 
-// Events list
-document.getElementById("sluEventsList").innerHTML = CONFIG.events
-  .map((ev) => `<li><strong>${ev.date}</strong> — ${ev.name}</li>`)
-  .join("");
-
 // To-do cards: add, tick (done / not done), delete
 function renderTodos() {
   const list = document.getElementById("todoList");
@@ -384,6 +446,7 @@ document.getElementById("coursePortalLink").href = CONFIG.coursePortalUrl;
 document.getElementById("gcalLink").href = CONFIG.googleCalendarUrl;
 initDraggables();
 updateCounters();
+renderEvents();
 renderTodos();
 renderArchive();
 document.addEventListener("visibilitychange", () => {

@@ -1,6 +1,6 @@
 const CONFIG = {
   storageKey: "pherns_uni_hive_v4",
-  coursePortalUrl: "https://webportal.slu.edu.ph/students/classsched",
+  coursePortalUrl: "https://portal.slu.edu.ph",
   googleCalendarUrl: "https://calendar.google.com",
   semesterEndDate: "2027-05-22", // End of Final Exams (SLU AY 2026-2027 Second Semester)
   milestones: [
@@ -240,7 +240,7 @@ window.addEventListener("scroll", () => {
   if (parallaxQueued) return;
   parallaxQueued = true;
   requestAnimationFrame(() => {
-    const shift = Math.max(-90, window.scrollY * -0.35);
+    const shift = Math.max(-30, window.scrollY * -0.35);
     document.documentElement.style.setProperty("--parallax-y", `${shift}px`);
     parallaxQueued = false;
   });
@@ -325,4 +325,33 @@ renderTodos();
 renderArchive();
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) updateCounters();
+});
+
+// iPad-style hover: the button grows and leans toward the pointer
+document.querySelectorAll(".draggable, .home-btn").forEach((el) => {
+  const reach = el.classList.contains("home-btn") ? 6 : 12;
+  const settle = () => {
+    el.classList.remove("lift");
+    el.style.translate = "";
+  };
+  const follow = (e) => {
+    el.classList.add("lift");
+    // While an item is being dragged it stays lifted but doesn't lean
+    if (e.buttons && el.classList.contains("draggable")) {
+      el.style.translate = "";
+      return;
+    }
+    const r = el.getBoundingClientRect();
+    const x = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5));
+    const y = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5));
+    el.style.translate = `${x * reach}px ${y * reach}px`;
+  };
+
+  el.addEventListener("pointerdown", () => el.classList.add("lift"));
+  el.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "touch") follow(e);
+  });
+  el.addEventListener("pointerleave", settle);
+  el.addEventListener("pointerup", settle);
+  el.addEventListener("pointercancel", settle);
 });

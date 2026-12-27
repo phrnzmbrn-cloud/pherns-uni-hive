@@ -217,3 +217,20 @@ body[data-box="open"] #boxImage {
 .disc-btn.playing { animation-play-state: running; }
 @keyframes discSpin { to { rotate: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .disc-btn { animation: none; } }
+
+/* ===== Disc: always floats, spins only while music plays ===== */
+.disc-btn {
+  animation: discSpin 7s linear infinite, discFloat 3.2s ease-in-out infinite;
+  animation-play-state: paused, running;
+}
+.disc-btn.playing { animation-play-state: running, running; }
+
+/* The -50% keeps the disc centred while it floats */
+@keyframes discFloat {
+  0%, 100% { translate: -50% 0; }
+  50%      { translate: -50% -7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disc-btn { animation: none; }
+}

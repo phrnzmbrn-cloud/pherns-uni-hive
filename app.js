@@ -1,6 +1,6 @@
 const CONFIG = {
   storageKey: "pherns_uni_hive_v4",
-  coursePortalUrl: "https://portal.slu.edu.ph",
+  coursePortalUrl: "https://webportal.slu.edu.ph/students/classsched",
   googleCalendarUrl: "https://calendar.google.com",
   semesterEndDate: "2027-05-22", // End of Final Exams (SLU AY 2026-2027 Second Semester)
   milestones: [

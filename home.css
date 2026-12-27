@@ -307,3 +307,13 @@ body[data-box="open"] #boxImage {
 .dw { width: 48px; height: 48px; fill: none; stroke-width: 5; stroke-linecap: round; }
 .w1 { stroke: #22b4f0; left: 14%; top: 47%; }
 .w2 { stroke: #f2d544; right: 6%; bottom: 30%; rotate: 130deg; }
+
+/* ===== Playfair Display across the site ===== */
+body, button, input, select, textarea,
+.nb, .nb h2, .nb input, .nb form button, .nb-controls button,
+.nb .nb-freedom p, .todo-head h2 {
+  font-family: "Playfair Display", Georgia, serif;
+}
+.nb .nb-freedom p { font-weight: 900; filter: none; }
+.nb-freedom em { -webkit-text-stroke: 0; margin-right: 0; }
+.nb-freedom em:nth-child(n) { rotate: none; translate: none; }

@@ -371,3 +371,43 @@ body, button, input, select, textarea,
   66%      { box-shadow: 0 0 0 4px #b5f0d2, 0 0 26px 10px #ffc4dd; }
 }
 @media (prefers-reduced-motion: reduce) { .disc-btn, .disc-btn.playing { animation: none; } }
+
+/* ===== Card and sticker backdrop (wide screens only) ===== */
+.deco { display: none; }
+@media (min-width: 768px) and (min-height: 600px) {
+  /* same z-index as Layer 2 but earlier in the HTML, so it paints underneath */
+  .deco { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+}
+.deco > div {
+  position: absolute; width: var(--w); opacity: var(--o); filter: blur(var(--b));
+  font-family: system-ui, sans-serif; font-weight: 800; line-height: 1.05; text-align: center;
+  box-shadow: 0 8px 18px rgba(20, 40, 90, .25);
+  animation-name: decoFloat; animation-timing-function: ease-in-out; animation-iteration-count: infinite;
+}
+.deco > div:nth-child(odd)  { animation-direction: alternate; }
+.deco > div:nth-child(even) { animation-direction: alternate-reverse; }
+@keyframes decoFloat {
+  0%   { transform: translate3d(0, calc(var(--lift) * -1), 0) rotate(calc(var(--r) - var(--sway))) scale(.98); }
+  100% { transform: translate3d(0, var(--lift), 0) rotate(calc(var(--r) + var(--sway))) scale(1.02); }
+}
+
+.deco .card { aspect-ratio: 5 / 7; border-radius: 10px; background: #f8fbff; border: 3px solid #1d4f9e; color: #1d4f9e; }
+.card b { position: absolute; top: 6%; left: 9%; font: 800 calc(var(--w) * .18)/1 Georgia, serif; }
+.card b i { display: block; font-style: normal; font-size: .8em; }
+.card .f { top: auto; left: auto; bottom: 6%; right: 9%; rotate: 180deg; }
+.card u {
+  position: absolute; inset: 20% 24%; display: grid; place-items: center; text-decoration: none;
+  border: 2px solid #5b8fd6; border-radius: 6px; font: italic 800 calc(var(--w) * .36) Georgia, serif;
+  background: repeating-linear-gradient(45deg, #dceaff 0 6px, #eef5ff 6px 12px);
+}
+
+.deco .tag { padding: 7px 8px; border-radius: 5px; background: #fff; color: #16161a; font-size: calc(var(--w) * .2); }
+.tag small { display: block; font-size: .48em; }
+.tag em { display: block; height: 16px; margin-top: 4px; background: repeating-linear-gradient(90deg, #16161a 0 2px, transparent 2px 4px, #16161a 4px 5px, transparent 5px 8px); }
+.tag.red small { margin: -7px -8px 5px; padding: 4px; border-radius: 5px 5px 0 0; background: #d92d35; color: #fff; }
+.deco .yellow { background: #ffd93b; }
+.deco .round { aspect-ratio: 1; display: grid; place-content: center; border-radius: 50%; border: 3px solid #fff; background: #1f5fae; color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .deco > div { animation: none; transform: rotate(var(--r)); }
+}

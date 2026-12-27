@@ -242,8 +242,12 @@ function initDraggables() {
     const id = el.dataset.id;
     const saved = state.positions[id];
     if (saved) {
-      el.style.setProperty("--x", `${saved.x}px`);
-      el.style.setProperty("--y", `${saved.y}px`);
+      const unit = saved.pct ? "%" : "px";
+      // old pixel positions only fit the phone-sized layout
+      if (saved.pct || !matchMedia("(min-width: 768px) and (min-height: 600px)").matches) {
+        el.style.setProperty("--x", `${saved.x}${unit}`);
+        el.style.setProperty("--y", `${saved.y}${unit}`);
+      }
       el.style.setProperty("--z", String(saved.z));
       topZ = Math.max(topZ, saved.z);
     }
@@ -281,7 +285,9 @@ function initDraggables() {
       const maxX = Math.max(0, parent.clientWidth - el.offsetWidth);
       const maxY = Math.max(0, parent.clientHeight - el.offsetHeight);
       const clampedX = Math.min(Math.max(0, originX + dx), maxX);
-      const clampedY = Math.min(Math.max(0, originY + dy), maxY);
+      // never let an item be dropped above the top of the page
+      const minY = Math.max(0, -(parent.getBoundingClientRect().top + window.scrollY));
+      const clampedY = Math.min(Math.max(minY, originY + dy), maxY);
 
       el.style.left = `${clampedX}px`;
       el.style.top = `${clampedY}px`;
@@ -291,9 +297,11 @@ function initDraggables() {
       if (e.pointerId !== activePointerId) return;
       activePointerId = null;
       if (dragging) {
-        const x = parseFloat(el.style.left) || 0;
-        const y = parseFloat(el.style.top) || 0;
-        state.positions[id] = { x, y, z: Number(el.style.getPropertyValue("--z")) };
+        const x = (el.offsetLeft / el.offsetParent.clientWidth) * 100;
+        const y = (el.offsetTop / el.offsetParent.clientHeight) * 100;
+        el.style.left = `${x}%`;
+        el.style.top = `${y}%`;
+        state.positions[id] = { x, y, pct: true, z: Number(el.style.getPropertyValue("--z")) };
         saveState();
       } else if (e.type === "pointerup" && el.dataset.type === "view") {
         setView(el.dataset.target);
@@ -304,21 +312,6 @@ function initDraggables() {
     el.addEventListener("pointercancel", finish);
   });
 }
-
-// Re-clamp saved positions on viewport resize / orientation change
-window.addEventListener("resize", () => {
-  document.querySelectorAll(".draggable").forEach((el) => {
-    const parent = el.offsetParent;
-    if (!parent) return;
-    const currentLeft = parseFloat(el.style.left);
-    const currentTop = parseFloat(el.style.top);
-    if (Number.isNaN(currentLeft) || Number.isNaN(currentTop)) return;
-    const maxX = Math.max(0, parent.clientWidth - el.offsetWidth);
-    const maxY = Math.max(0, parent.clientHeight - el.offsetHeight);
-    el.style.left = `${Math.min(Math.max(0, currentLeft), maxX)}px`;
-    el.style.top = `${Math.min(Math.max(0, currentTop), maxY)}px`;
-  });
-}, { passive: true });
 
 // Parallax scroll (Layer 2)
 let parallaxQueued = false;

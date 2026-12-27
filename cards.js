@@ -19,10 +19,14 @@ const QuoteStore = {
 
 (() => {
   const STOCK = [
-    "You light up the room.", "Start before you feel ready.", "One page at a time.",
-    "Rest is part of the plan.", "You have survived every exam so far.",
-    "Future doctor, drink some water.", "Small steps still count.",
-    "Be gentle with yourself today.", "You belong in that classroom.", "Trust what you studied."
+    "Break the pattern today, or the loop will repeat tomorrow",
+    "This is not the end of your story.",
+    "It always seems impossible until it's done.",
+    "Just do some creative shit",
+    "I was created to create.",
+    "You have nothing to lose because nothing is yours",
+    "The sun will rise and shine again. So shall you.",
+    "What's for you will find you."
   ];
   // Upload assets/cards/card-01.jpg to card-09.jpg (change if you add more)
   const CARDS = Array.from({ length: 9 }, (_, i) => `./assets/cards/card-0${i + 1}.jpg`);
@@ -97,6 +101,44 @@ const QuoteStore = {
   document.body.append(sheet);
   const big = card("big");
   sheet.querySelector(".q-stage").append(big);
+  big.removeAttribute("aria-hidden");
+  big.setAttribute("role", "button");
+  big.setAttribute("aria-label", "Flip card");
+  big.tabIndex = 0;
+  const peel = make("div", "peel", "<i></i>");
+  big.append(peel);
+  const flip = () => big.classList.toggle("seen");
+  big.addEventListener("keydown", (e) => { if (e.key === "Enter") flip(); });
+
+  let pull = null;
+  const REST = 26;
+  const endPull = () => {
+    pull = null;
+    big.classList.remove("peeling");
+    big.style.setProperty("--p", `${REST}px`);
+  };
+  big.addEventListener("pointerdown", (e) => {
+    pull = { x: e.clientX, y: e.clientY, corner: peel.contains(e.target), size: REST };
+    if (pull.corner) big.setPointerCapture(e.pointerId);
+  });
+  big.addEventListener("pointermove", (e) => {
+    if (!pull?.corner) return;
+    const drag = (pull.x - e.clientX + pull.y - e.clientY) / 1.3;
+    pull.size = Math.min(big.offsetWidth * 0.85, Math.max(REST, REST + drag));
+    big.classList.add("peeling");
+    big.style.setProperty("--p", `${pull.size}px`);
+  });
+  big.addEventListener("pointerup", (e) => {
+    if (!pull) return;
+    const tapped = Math.hypot(e.clientX - pull.x, e.clientY - pull.y) < 8;
+    const peeled = pull.corner && pull.size > big.offsetWidth * 0.45;
+    endPull();
+    if (tapped || peeled) {
+      flip();
+      if (navigator.vibrate) navigator.vibrate(12);
+    }
+  });
+  big.addEventListener("pointercancel", endPull); // let go early or scroll: snaps back
 
   async function showOne(picked) {
     const all = await quotes();
@@ -145,7 +187,38 @@ const QuoteStore = {
   toggle.setAttribute("aria-pressed", "false");
   const lens = make("div", "lens");
   lens.hidden = true;
+  lens.innerHTML = `<span class="lens-glass"></span><span class="lens-rim"></span><span class="lens-ring"></span>
+    <svg class="lens-handle" viewBox="0 0 60 170" aria-hidden="true">
+      <defs><linearGradient id="pk" x1="0" x2="1">
+        <stop offset="0" stop-color="#c9477f"/><stop offset=".35" stop-color="#ffd9ea"/>
+        <stop offset=".6" stop-color="#f58cbb"/><stop offset="1" stop-color="#a93568"/></linearGradient></defs>
+      <rect x="19" y="0" width="22" height="20" rx="4" fill="url(#pk)"/>
+      <rect x="16" y="18" width="28" height="7" rx="3" fill="#fbe9f2" stroke="#b8467a"/>
+      <path d="M21 25h18l4 76q1 13-13 13t-13-13z" fill="url(#pk)"/>
+      <path d="M27 32l-3 68" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+      <path d="M30 108l8 19 21 2-16 14 5 22-18-12-18 12 5-22-16-14 21-2z" fill="url(#pk)" stroke="#fff0f7" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="30" cy="139" r="6" fill="#fff" opacity=".8"/>
+    </svg>`;
   document.body.append(toggle, lens);
+
+  function sparkle(x, y) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (let i = 0; i < 18; i++) {
+      const star = make("span", "spark", i % 3 ? "✦" : "★");
+      star.style.left = `${x}px`;
+      star.style.top = `${y}px`;
+      star.style.color = ["#ff8fc4", "#ffd3ea", "#b9a6ff", "#8fd8ff"][i % 4];
+      document.body.append(star);
+      const angle = (i / 18) * Math.PI * 2;
+      const reach = 80 + Math.random() * 70;
+      star.animate([
+        { transform: "translate(-50%, -50%) scale(0)", opacity: 0 },
+        { opacity: 1, offset: 0.25 },
+        { transform: `translate(${Math.cos(angle) * reach}px, ${Math.sin(angle) * reach + 25}px) scale(1) rotate(160deg)`, opacity: 0 }
+      ], { duration: 1100 + Math.random() * 600, easing: "cubic-bezier(.2,.7,.3,1)", fill: "both" })
+        .onfinish = () => star.remove();
+    }
+  }
 
   const hideAll = () => backdrop.forEach((c) => c.classList.remove("seen"));
   function setLens(on) {
@@ -154,6 +227,7 @@ const QuoteStore = {
     if (!on) return hideAll();
     lens.style.left = `${innerWidth * 0.68}px`;
     lens.style.top = `${innerHeight * 0.55}px`;
+    sparkle(innerWidth * 0.68 + 85, innerHeight * 0.55 + 85);
     look();
   }
   // Reveal whichever card is under the centre of the glass

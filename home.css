@@ -311,9 +311,6 @@ body[data-box="open"] #boxImage {
 /* ===== Playfair Display across the site ===== */
 body, button, input, select, textarea,
 .nb, .nb h2, .nb input, .nb form button, .nb-controls button,
-.nb .nb-freedom p, .todo-head h2 {
+.todo-head h2 {
   font-family: "Playfair Display", Georgia, serif;
 }
-.nb .nb-freedom p { font-weight: 900; filter: none; }
-.nb-freedom em { -webkit-text-stroke: 0; margin-right: 0; }
-.nb-freedom em:nth-child(n) { rotate: none; translate: none; }

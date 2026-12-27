@@ -314,3 +314,60 @@ body, button, input, select, textarea,
 .todo-head h2 {
   font-family: "Playfair Display", Georgia, serif;
 }
+
+/* ===== iPad and desktop layout (phones are unaffected) ===== */
+@media (min-width: 768px) and (min-height: 600px) {
+  :root {
+    --fw: min(80vw, calc((100vh - 130px) / 1.12), 820px);  /* tin size */
+    --cy: calc(50vh + 30px);                               /* tin centre */
+    --logo: clamp(150px, 17vw, 240px);
+  }
+
+  body[data-view="home"] .hud { position: static; margin: 0; }
+  body[data-view="home"] .home-btn { position: fixed; top: 12px; left: 16px; width: var(--logo); }
+  body[data-view="home"] .closest-event {
+    position: fixed; z-index: 901; left: 0; right: 0; width: max-content; margin: 0 auto;
+    top: max(8px, calc(var(--cy) - var(--fw) * .53 - 56px));
+  }
+
+  body[data-view="home"] [data-view-panel="home"] { padding: 0; }
+  .view .desk-frame {
+    position: absolute; width: var(--fw); max-width: none; margin: 0;
+    left: calc(50% - var(--fw) / 2);
+    top: calc(var(--cy) - var(--fw) * .89);
+  }
+
+  /* The closed and open art sit in different parts of their PNGs */
+  body[data-box="closed"] #boxImage { transform: translate(7.2%, -8.7%); }
+  body[data-box="open"] #boxImage { transform: translate(-1%, 13%); }
+
+  .desk-frame .draggable { width: calc(var(--fw) * .2); }
+  .item-ace, .item-film { --y: 73%; }
+
+  /* Disc: top right, sized to match the logo */
+  .disc-btn {
+    top: 12px; right: 16px; bottom: auto; left: auto; translate: none;
+    width: calc(var(--logo) * .82); height: calc(var(--logo) * .82);
+    animation: discSpin 7s linear infinite, discBreathe 4s ease-in-out infinite;
+    animation-play-state: paused, running;
+  }
+  body:not([data-view="home"]) .disc-btn { width: 84px; height: 84px; }
+  .disc-btn:hover { filter: brightness(1.1); }
+  .disc-btn.playing {
+    animation: discSpin 7s linear infinite, discBounce 1.2s ease-in-out infinite, discHolo 4s linear infinite;
+    animation-play-state: running;
+  }
+}
+
+@keyframes discBreathe { 0%, 100% { scale: 1; translate: 0 0; } 50% { scale: 1.04; translate: 0 -5px; } }
+@keyframes discBounce {
+  0%, 100% { scale: 1; translate: 0 0; }
+  30% { scale: 1.05 .96; translate: 0 2px; }
+  60% { scale: .97 1.04; translate: 0 -5px; }
+}
+@keyframes discHolo {
+  0%, 100% { box-shadow: 0 0 0 4px #9fd8ff, 0 0 22px 8px #d9b8ff; }
+  33%      { box-shadow: 0 0 0 6px #ffc4dd, 0 0 30px 12px #9fd8ff; }
+  66%      { box-shadow: 0 0 0 4px #b5f0d2, 0 0 26px 10px #ffc4dd; }
+}
+@media (prefers-reduced-motion: reduce) { .disc-btn, .disc-btn.playing { animation: none; } }

@@ -109,24 +109,44 @@ function setView(viewName) {
   });
 }
 
+new Image().src = "./assets/box-open.png"; // preload, so the first open doesn't flash
+
 function setBoxOpen(isOpen) {
+  const wasOpen = document.body.dataset.box === "open";
+  const img = document.getElementById("boxImage");
+
   document.body.dataset.box = isOpen ? "open" : "closed";
-  document.getElementById("boxImage").src = isOpen ? "./assets/box-open.png" : "./assets/box-closed.png";
+  img.src = isOpen ? "./assets/box-open.png" : "./assets/box-closed.png";
+  img.alt = isOpen ? "Open box" : "Closed box";
   document.getElementById("boxContents").hidden = !isOpen;
+  document.getElementById("boxToggleBtn")
+    .setAttribute("aria-label", isOpen ? "Close box" : "Open box");
+
+  if (isOpen === wasOpen) return;
+
+  if (navigator.vibrate) navigator.vibrate(isOpen ? 18 : 10); // no effect on iPhone
+  if (img.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    img.animate(
+      [{ scale: "1.08 0.9" }, { scale: "0.97 1.04" }, { scale: "1 1" }],
+      { duration: 320, easing: "ease-out" }
+    );
+  }
 }
 
-// Home button: if on sub-page -> Home; if already on Home -> close/reset box
+// Title button: always go home with the box closed
 document.getElementById("homeResetBtn").addEventListener("click", () => {
-  if (document.body.dataset.view !== "home") {
-    setView("home");
-  } else {
-    setBoxOpen(false);
-  }
+  setBoxOpen(false);
+  setView("home");
+  window.scrollTo(0, 0);
 });
 
 document.getElementById("boxToggleBtn").addEventListener("click", () => {
-  const nextOpen = document.body.dataset.box !== "open";
-  setBoxOpen(nextOpen);
+  setBoxOpen(document.body.dataset.box !== "open");
+});
+
+// Closed again when the browser restores the page from its back/forward cache
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted) setBoxOpen(false);
 });
 
 // Pointer drag-vs-tap for .draggable
@@ -154,10 +174,8 @@ function initDraggables() {
       activePointerId = e.pointerId;
       startX = e.clientX;
       startY = e.clientY;
-      const rect = el.getBoundingClientRect();
-      const parentRect = el.offsetParent.getBoundingClientRect();
-      originX = rect.left - parentRect.left;
-      originY = rect.top - parentRect.top;
+      originX = el.offsetLeft;
+      originY = el.offsetTop;
       dragging = false;
       topZ += 1;
       el.style.setProperty("--z", String(topZ));
@@ -191,7 +209,7 @@ function initDraggables() {
         const y = parseFloat(el.style.top) || 0;
         state.positions[id] = { x, y, z: topZ };
         saveState();
-      } else if (el.dataset.type === "view") {
+      } else if (e.type === "pointerup" && el.dataset.type === "view") {
         setView(el.dataset.target);
       }
     };
@@ -217,9 +235,15 @@ window.addEventListener("resize", () => {
 }, { passive: true });
 
 // Parallax scroll (Layer 2)
+let parallaxQueued = false;
 window.addEventListener("scroll", () => {
-  const shift = Math.round(window.scrollY * -0.25);
-  document.documentElement.style.setProperty("--parallax-y", `${shift}px`);
+  if (parallaxQueued) return;
+  parallaxQueued = true;
+  requestAnimationFrame(() => {
+    const shift = Math.max(-90, window.scrollY * -0.35);
+    document.documentElement.style.setProperty("--parallax-y", `${shift}px`);
+    parallaxQueued = false;
+  });
 }, { passive: true });
 
 // Events list

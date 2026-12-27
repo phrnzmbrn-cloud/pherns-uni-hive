@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Pherns Uni Hive</title>
   <link rel="stylesheet" href="./styles.css?v=20261227-11" />
-  <link rel="stylesheet" href="./home.css?v=5" />
+  <link rel="stylesheet" href="./home.css?v=6" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@1,144,700,100,1&family=Fredoka:wght@400;600&display=swap" rel="stylesheet" />
 </head>
 <body data-view="home" data-box="closed">
   <!-- Layer 1: Static background -->
@@ -13,6 +14,8 @@
 
   <!-- Layer 2: Scrolling / parallax background (sized slightly smaller so separation is visible) -->
   <div class="bg-layer bg-parallax" data-parallax aria-hidden="true"></div>
+
+  <div class="sparkles" aria-hidden="true"><i style="--x:3%;--y:14%;--s:34px;--d:-0s"></i><i style="--x:9%;--y:38%;--s:18px;--d:-1s"></i><i style="--x:5%;--y:63%;--s:26px;--d:-2s"></i><i style="--x:13%;--y:84%;--s:16px;--d:-3s"></i><i style="--x:17%;--y:8%;--s:14px;--d:-4s"></i><i style="--x:22%;--y:52%;--s:12px;--d:-0s"></i><i style="--x:27%;--y:91%;--s:20px;--d:-1s"></i><i style="--x:73%;--y:11%;--s:16px;--d:-2s"></i><i style="--x:78%;--y:44%;--s:12px;--d:-3s"></i><i style="--x:83%;--y:6%;--s:22px;--d:-4s"></i><i style="--x:91%;--y:27%;--s:32px;--d:-0s"></i><i style="--x:95%;--y:55%;--s:18px;--d:-1s"></i><i style="--x:87%;--y:73%;--s:28px;--d:-2s"></i><i style="--x:77%;--y:90%;--s:14px;--d:-3s"></i><i style="--x:96%;--y:88%;--s:22px;--d:-4s"></i><i style="--x:2%;--y:93%;--s:14px;--d:-0s"></i></div>
 
   <!-- Scrollable stage (supports mobile, iPad, and desktop framing) -->
   <main class="stage" id="stage">
@@ -80,31 +83,25 @@
       </div>
     </section>
 
-    <!-- 3. DOOMSDAY & EVENTS PAGE -->
-    <section class="view paper-view" data-view-panel="events" aria-label="Doomsday and Events" hidden>
-      <div class="paper-sheet" style="--paper-img: url('./assets/paper-events.jpg');">
-        <div class="paper-bounds">
-          <div class="events-stage" id="eventsStage" data-step="cover">
-            <img id="eventsCoverImg" src="./assets/paper-events.jpg" alt="Events Cover" />
-            <div class="notebook-wrap" id="notebookWrap" hidden>
-              <img id="notebookImg" src="./assets/counter-doomsday.jpg" alt="Notebook Counter" />
-              <span class="notebook-count" id="notebookCount"></span>
-              <span class="notebook-label" id="notebookLabel"></span>
-            </div>
-          </div>
-          <div class="events-mode-row">
-            <button type="button" class="img-btn events-mode-btn" id="btnDoomsday" aria-label="Doomsday Counter">
-              <img src="./assets/btn-doomsday.jpg" alt="Doomsday" />
-            </button>
-            <button type="button" class="img-btn events-mode-btn" id="btnFreedom" aria-label="Freedom Counter">
-              <img src="./assets/btn-freedom.jpg" alt="Freedom" />
-            </button>
-          </div>
-          <button type="button" class="events-next-btn text-pill-btn" id="eventsNextBtn" aria-label="Reveal or flip counter">
-            Next Page →
-          </button>
-          <ul class="event-list" id="sluEventsList"></ul>
+    <!-- 3. DOOMSDAY NOTEBOOK -->
+    <section class="view" data-view-panel="events" aria-label="Doomsday and Events" hidden>
+      <div class="nb" id="notebook">
+        <div class="nb-page nb-cover"><img src="./assets/notebook-cover.jpg" alt="Composition book cover" /></div>
+        <div class="nb-page nb-events" hidden>
+          <h2>Doomsday Counter</h2>
+          <p class="nb-next" id="nbNext"></p>
+          <ul id="sluEventsList"></ul>
+          <form id="eventForm">
+            <input type="text" id="eventName" placeholder="Add an event" aria-label="Event name" maxlength="60" required />
+            <input type="date" id="eventDate" aria-label="Event date" required />
+            <button type="submit">Add ✦</button>
+          </form>
         </div>
+        <div class="nb-page nb-freedom" hidden><p id="freedomText"></p></div>
+      </div>
+      <div class="nb-controls">
+        <button type="button" id="nbHome">← Home</button>
+        <button type="button" id="nbFlip">Open ✦</button>
       </div>
     </section>
 
@@ -154,6 +151,6 @@
   </button>
   <audio id="bgMusic" preload="none" playsinline></audio>
 
-  <script src="./app.js?v=20261227-14" defer></script>
+  <script src="./app.js?v=20261227-15" defer></script>
 </body>
 </html>

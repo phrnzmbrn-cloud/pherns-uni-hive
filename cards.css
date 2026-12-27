@@ -37,7 +37,7 @@
   .b1 { left: 2vw; right: auto; top: 30%; rotate: -10deg; }
   .b2 { left: 12vw; top: 57%; rotate: 8deg; animation-delay: -4s; }
   .b3 { left: 3vw; top: 76%; rotate: -5deg; animation-delay: -9s; }
-  .b4 { right: 3vw; top: 27%; rotate: 11deg; animation-delay: -2s; }
+  .b4 { right: 3vw; top: 34%; rotate: 11deg; animation-delay: -2s; }
   .b5 { right: 12vw; top: 52%; rotate: -8deg; animation-delay: -11s; }
   .b6 { right: 2vw; top: 73%; rotate: 6deg; animation-delay: -6s; }
   .qc.bg.seen { z-index: 920; opacity: 1; filter: none; transform: scale(1.2); animation-play-state: paused; }
@@ -63,9 +63,7 @@
 /* ===== Phone card: sticker peel ===== */
 .qc.big { --p: 26px; position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 .qc.big .qc-face { transition: clip-path .35s; }
-.qc.big .qc-art { clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--p)), calc(100% - var(--p)) 100%, 0 100%); }
-/* the quote face is mirrored, so its cut is on the other side */
-.qc.big .qc-quote { clip-path: polygon(0 0, 100% 0, 100% 100%, var(--p) 100%, 0 calc(100% - var(--p))); }
+.qc.big .qc-face { clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--p)), calc(100% - var(--p)) 100%, 0 100%); }
 .peel { position: absolute; right: 0; bottom: 0; width: max(48px, var(--p)); height: max(48px, var(--p)); touch-action: none; cursor: grab; z-index: 3; filter: drop-shadow(-4px -3px 6px rgba(30, 20, 50, .35)); }
 .peel i { position: absolute; right: 0; bottom: 0; width: var(--p); height: var(--p); border-radius: 12px 0 0 0; clip-path: polygon(0 0, 100% 0, 0 100%); background: linear-gradient(135deg, #e9dbe4 10%, #fff 36%, #d9c3d1 50%); transition: width .35s cubic-bezier(.3, 1.6, .5, 1), height .35s cubic-bezier(.3, 1.6, .5, 1); }
 .qc.big.peeling .qc-face, .qc.big.peeling .peel i { transition: none; }

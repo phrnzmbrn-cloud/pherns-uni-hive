@@ -149,6 +149,22 @@ window.addEventListener("pageshow", (e) => {
   if (e.persisted) setBoxOpen(false);
 });
 
+// Move one item to the top, keeping all layers numbered 20-24
+function bringToFront(el) {
+  const zOf = (n) => Number(getComputedStyle(n).getPropertyValue("--z")) || 0;
+  const others = [...document.querySelectorAll(".draggable")]
+    .filter((n) => n !== el)
+    .sort((a, b) => zOf(a) - zOf(b));
+  state.z = state.z || {};
+  [...others, el].forEach((n, i) => {
+    const id = n.dataset.id;
+    n.style.setProperty("--z", String(20 + i));
+    state.z[id] = 20 + i;
+    if (state.positions[id]) state.positions[id].z = 20 + i;
+  });
+  saveState();
+}
+
 // Pointer drag-vs-tap for .draggable
 function initDraggables() {
   document.querySelectorAll(".draggable").forEach((el) => {
@@ -177,8 +193,7 @@ function initDraggables() {
       originX = el.offsetLeft;
       originY = el.offsetTop;
       dragging = false;
-      topZ += 1;
-      el.style.setProperty("--z", String(topZ));
+      bringToFront(el);
       el.setPointerCapture(e.pointerId);
     });
 
@@ -207,7 +222,7 @@ function initDraggables() {
       if (dragging) {
         const x = parseFloat(el.style.left) || 0;
         const y = parseFloat(el.style.top) || 0;
-        state.positions[id] = { x, y, z: topZ };
+        state.positions[id] = { x, y, z: Number(el.style.getPropertyValue("--z")) };
         saveState();
       } else if (e.type === "pointerup" && el.dataset.type === "view") {
         setView(el.dataset.target);
@@ -251,32 +266,53 @@ document.getElementById("sluEventsList").innerHTML = CONFIG.events
   .map((ev) => `<li><strong>${ev.date}</strong> — ${ev.name}</li>`)
   .join("");
 
-// Color-coded To-Do List (persists until checkmark is pressed)
+// To-do cards: add, tick (done / not done), delete
 function renderTodos() {
   const list = document.getElementById("todoList");
+  const showDone = document.getElementById("todoFilter").value === "done";
   list.innerHTML = "";
-  state.todos.forEach((item) => {
+  const items = state.todos.filter((t) => Boolean(t.done) === showDone);
+  if (!items.length) {
+    list.innerHTML = `<li class="todo-empty">${showDone ? "Nothing done yet." : "No tasks. Tap + to add one."}</li>`;
+    return;
+  }
+  items.forEach((item) => {
     const li = document.createElement("li");
     li.className = "todo-item";
     li.dataset.priority = item.priority;
-
-    const span = document.createElement("span");
-    span.textContent = `${item.text}${item.due ? ` (Due: ${item.due})` : ""}`;
-
-    const checkBtn = document.createElement("button");
-    checkBtn.type = "button";
-    checkBtn.textContent = "✓";
-    checkBtn.ariaLabel = "Complete and remove task";
-    checkBtn.addEventListener("click", () => {
+    li.innerHTML = `<span class="todo-icon" aria-hidden="true">📝</span>
+      <span class="todo-copy"><strong></strong><small></small></span>
+      <button type="button" class="todo-del" aria-label="Delete task">×</button>
+      <input type="checkbox" class="todo-check" aria-label="Done" />`;
+    li.querySelector("strong").textContent = item.text;
+    li.querySelector("small").textContent =
+      `${item.priority} priority${item.due ? ` · due ${item.due}` : ""}`;
+    const check = li.querySelector(".todo-check");
+    check.checked = Boolean(item.done);
+    check.addEventListener("change", () => {
+      item.done = check.checked;
+      saveState();
+      renderTodos();
+    });
+    li.querySelector(".todo-del").addEventListener("click", () => {
       state.todos = state.todos.filter((t) => t.id !== item.id);
       saveState();
       renderTodos();
     });
-
-    li.append(span, checkBtn);
     list.appendChild(li);
   });
 }
+
+document.getElementById("todoFilter").addEventListener("change", renderTodos);
+document.getElementById("todoAddToggle").addEventListener("click", (e) => {
+  const form = document.getElementById("todoForm");
+  form.hidden = !form.hidden;
+  e.currentTarget.setAttribute("aria-expanded", String(!form.hidden));
+  if (!form.hidden) document.getElementById("todoText").focus();
+});
+document.getElementById("todoForm").addEventListener("submit", () => {
+  document.getElementById("todoFilter").value = "ongoing";
+});
 
 document.getElementById("todoForm").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -316,7 +352,34 @@ document.querySelectorAll("img").forEach((img) => {
   }, { once: true });
 });
 
+// Music: list your files here (names are case-sensitive on GitHub Pages)
+const TRACKS = ["./assets/audio/track1.mp3", "./assets/audio/track2.mp3"];
+const music = document.getElementById("bgMusic");
+const disc = document.getElementById("discBtn");
+let track = 0;
+music.src = TRACKS[track];
+
+// play() runs directly inside the tap, which phones require
+const playMusic = () => music.play().catch((err) => console.warn("Can't play:", music.src, err));
+disc.addEventListener("click", () => (music.paused ? playMusic() : music.pause()));
+
+["play", "pause"].forEach((type) => music.addEventListener(type, () => {
+  const on = !music.paused;
+  disc.classList.toggle("playing", on);
+  disc.setAttribute("aria-pressed", String(on));
+  disc.setAttribute("aria-label", on ? "Pause music" : "Play music");
+}));
+music.addEventListener("ended", () => {
+  track = (track + 1) % TRACKS.length;
+  music.src = TRACKS[track];
+  playMusic();
+});
+
 // Init
+document.querySelectorAll(".draggable").forEach((el) => {
+  const z = state.z && state.z[el.dataset.id];
+  if (z) el.style.setProperty("--z", String(z));
+});
 document.getElementById("coursePortalLink").href = CONFIG.coursePortalUrl;
 document.getElementById("gcalLink").href = CONFIG.googleCalendarUrl;
 initDraggables();

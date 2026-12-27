@@ -96,3 +96,18 @@
   100% { opacity: 0; scale: 1.8; box-shadow: 0 0 0 2px #9fd8ff, 0 0 40px 18px #ffc4e2; }
 }
 @media (prefers-reduced-motion: reduce) { .lens:not([hidden]), .lens-ring { animation: none; } .qc.big .qc-face, .peel i { transition: none; } }
+
+/* ===== Hand-held magnifier picture, stop-motion ===== */
+@media (min-width: 768px) and (min-height: 600px) {
+  .lens:not([hidden]) { filter: none; animation: lensMagic 1.2s cubic-bezier(.22, 1, .36, 1) both; }
+  .lens-glass { inset: 13px; }
+  /* the picture's ring is lined up over the 170px circle that detects cards */
+  .lens-img { position: absolute; left: -8px; top: -12px; width: 408px; max-width: none; height: auto; -webkit-user-drag: none; user-select: none; filter: drop-shadow(0 10px 10px rgba(50, 30, 60, .3)); transform-origin: 23% 23%; animation: lensStopMotion 1.1s steps(1, end) infinite; }
+}
+@keyframes lensStopMotion {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(2px, -3px) rotate(1.4deg); }
+  50% { transform: translate(-2px, 1px) rotate(-1deg); }
+  75% { transform: translate(1px, 2px) rotate(.6deg); }
+}
+@media (prefers-reduced-motion: reduce) { .lens-img { animation: none; } }

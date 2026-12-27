@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Pherns Uni Hive</title>
- <link rel="stylesheet" href="./styles.css?v=20261227-11" />
-<link rel="stylesheet" href="./home.css?v=3" />
+  <link rel="stylesheet" href="./styles.css?v=20261227-11" />
+  <link rel="stylesheet" href="./home.css?v=4" />
 </head>
 <body data-view="home" data-box="closed">
   <!-- Layer 1: Static background -->
@@ -32,27 +32,10 @@
 
         <!-- Hidden beneath open box: 4. Ace Card (To-Do) & 5. Film (Drive Archive) -->
         <div class="under-box-pool" id="underBoxPool">
-          <button
-            type="button"
-            class="draggable img-btn item-ace"
-            data-id="ace"
-            data-type="view"
-            data-target="todo"
-            data-drag-threshold="8"
-            aria-label="Ace Card - To-Do List"
-          >
+          <button type="button" class="draggable img-btn item-ace" data-id="ace" data-type="view" data-target="todo" data-drag-threshold="8" aria-label="Ace Card - To-Do List">
             <img src="./assets/btn-ace.png" alt="" />
           </button>
-
-          <button
-            type="button"
-            class="draggable img-btn item-film"
-            data-id="film"
-            data-type="view"
-            data-target="archive"
-            data-drag-threshold="8"
-            aria-label="Film Strip - College Archive"
-          >
+          <button type="button" class="draggable img-btn item-film" data-id="film" data-type="view" data-target="archive" data-drag-threshold="8" aria-label="Film Strip - College Archive">
             <img src="./assets/btn-film.png" alt="" />
           </button>
         </div>
@@ -64,39 +47,13 @@
 
         <!-- Inside Open Box (visible only when box is open): 1. Medicine, 2. Calendar, 3. Key -->
         <div class="box-contents" id="boxContents" hidden>
-          <button
-            type="button"
-            class="draggable img-btn item-medicine"
-            data-id="medicine"
-            data-type="view"
-            data-target="course"
-            data-drag-threshold="8"
-            aria-label="Medicine - Course Info"
-          >
+          <button type="button" class="draggable img-btn item-medicine" data-id="medicine" data-type="view" data-target="course" data-drag-threshold="8" aria-label="Medicine - Course Info">
             <img src="./assets/btn-medicine.png" alt="" />
           </button>
-
-          <button
-            type="button"
-            class="draggable img-btn item-calendar"
-            data-id="calendar"
-            data-type="view"
-            data-target="calendar"
-            data-drag-threshold="8"
-            aria-label="Calendar - Google Calendar"
-          >
+          <button type="button" class="draggable img-btn item-calendar" data-id="calendar" data-type="view" data-target="calendar" data-drag-threshold="8" aria-label="Calendar - Google Calendar">
             <img src="./assets/btn-calendar.png" alt="" />
           </button>
-
-          <button
-            type="button"
-            class="draggable img-btn item-key"
-            data-id="key"
-            data-type="view"
-            data-target="events"
-            data-drag-threshold="8"
-            aria-label="End Key - Doomsday and Events"
-          >
+          <button type="button" class="draggable img-btn item-key" data-id="key" data-type="view" data-target="events" data-drag-threshold="8" aria-label="End Key - Doomsday and Events">
             <img src="./assets/btn-key.png" alt="" />
           </button>
         </div>
@@ -135,7 +92,6 @@
               <span class="notebook-label" id="notebookLabel"></span>
             </div>
           </div>
-
           <div class="events-mode-row">
             <button type="button" class="img-btn events-mode-btn" id="btnDoomsday" aria-label="Doomsday Counter">
               <img src="./assets/btn-doomsday.jpg" alt="Doomsday" />
@@ -144,11 +100,9 @@
               <img src="./assets/btn-freedom.jpg" alt="Freedom" />
             </button>
           </div>
-
           <button type="button" class="events-next-btn text-pill-btn" id="eventsNextBtn" aria-label="Reveal or flip counter">
             Next Page →
           </button>
-
           <ul class="event-list" id="sluEventsList"></ul>
         </div>
       </div>
@@ -156,9 +110,18 @@
 
     <!-- 4. COLOR-CODED TO-DO LIST PAGE -->
     <section class="view paper-view" data-view-panel="todo" aria-label="To-Do List" hidden>
-      <div class="paper-sheet" style="--paper-img: url('./assets/paper-todo.jpg');">
-        <div class="paper-bounds">
-          <form class="todo-form" id="todoForm">
+      <div class="todo-window">
+        <div class="win-bar" aria-hidden="true"><i></i><i></i><i></i><b>←</b><b>→</b><span></span><b>⋮</b></div>
+        <div class="win-body">
+          <div class="todo-head">
+            <h2>To-do</h2>
+            <select id="todoFilter" aria-label="Show tasks">
+              <option value="ongoing">Ongoing</option>
+              <option value="done">Done</option>
+            </select>
+            <button type="button" id="todoAddToggle" aria-label="New task" aria-expanded="false">+</button>
+          </div>
+          <form class="todo-form" id="todoForm" hidden>
             <input type="text" id="todoText" placeholder="Add task..." required />
             <input type="date" id="todoDue" aria-label="Due date" />
             <select id="todoPriority" aria-label="Priority">
@@ -185,6 +148,12 @@
     </section>
   </main>
 
-  <script src="./app.js?v=20261227-12" defer></script>
+  <!-- Music disc -->
+  <button type="button" class="disc-btn" id="discBtn" aria-label="Play music" aria-pressed="false">
+    <img src="./assets/disc.png" alt="" onerror="this.remove()" />
+  </button>
+  <audio id="bgMusic" preload="none" playsinline></audio>
+
+  <script src="./app.js?v=20261227-13" defer></script>
 </body>
 </html>

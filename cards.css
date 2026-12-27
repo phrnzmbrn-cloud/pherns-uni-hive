@@ -1,0 +1,61 @@
+.qc { width: var(--w); aspect-ratio: 5 / 7; perspective: 900px; }
+.qc-in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3, 1.3, .5, 1); }
+.qc.seen .qc-in { transform: rotateY(180deg); }
+.qc-face { position: absolute; inset: 0; border-radius: 10px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 8px 18px rgba(20, 40, 90, .25); }
+/* the striped pattern shows until your card image is uploaded */
+.qc-art { border: 3px solid #fff; background: var(--img) center / cover, repeating-linear-gradient(45deg, #1d4f9e 0 6px, #2e66b8 6px 12px); }
+.qc-quote { transform: rotateY(180deg); display: grid; place-items: center; padding: 18% 14%; background: #f4f4f1; color: #1c34b0; text-align: center; font: calc(var(--w) * .145)/1.25 "Nothing You Could Do", cursive; }
+.qc-quote p { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.qc-quote p.long { font-size: .72em; }
+.qc-quote b { position: absolute; top: 5%; left: 8%; font: 400 calc(var(--w) * .13)/.9 Georgia, serif; }
+.qc-quote b i { display: block; font-style: normal; }
+.qc-quote .f { top: auto; left: auto; bottom: 5%; right: 8%; rotate: 180deg; }
+
+/* Background cards: phones show one */
+.qc.bg { position: fixed; z-index: -1; pointer-events: none; opacity: .7; filter: blur(3px); animation: qcFloat 14s ease-in-out infinite alternate; }
+.qc.bg:not(.b1) { display: none; }
+.b1 { --w: 130px; right: -18px; top: 60%; rotate: 9deg; }
+@keyframes qcFloat { from { translate: 0 -10px; scale: .98; } to { translate: 0 10px; scale: 1.02; } }
+
+.q-sheet { position: fixed; inset: 0; z-index: 960; display: grid; place-items: center; padding: 16px; overflow-y: auto; background: rgba(20, 30, 60, .45); }
+.q-sheet[hidden], .lens[hidden] { display: none; }
+.q-box { position: relative; width: min(100%, 360px); padding: 18px; border-radius: 18px; background: #fff; color: #1b1b1f; text-align: center; }
+.qc.big { --w: min(220px, 60vw); margin: 22px auto 14px; }
+.q-box button { border: 2px solid #1b1b1f; border-radius: 10px; background: #fff; color: #1b1b1f; font: inherit; padding: 7px 12px; }
+.q-box .q-close { position: absolute; top: 8px; right: 8px; border: 0; font-size: 1.5rem; }
+.q-list { list-style: none; margin: 10px 0; padding: 0; max-height: 120px; overflow-y: auto; text-align: left; }
+.q-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; padding: 4px 10px; border: 2px solid #1b1b1f; border-radius: 12px; }
+.q-list li button { border: 0; }
+.q-form { display: flex; gap: 6px; }
+.q-form input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 9px 12px; border: 2px solid #1b1b1f; border-radius: 12px; box-shadow: 0 3px 0 #1b1b1f; }
+#closestEventLabel { cursor: pointer; }
+.lens-toggle, .lens { display: none; }
+
+@media (min-width: 768px) and (min-height: 600px) {
+  .qc.bg:not(.b1) { display: block; }
+  .qc.bg { --w: clamp(90px, 10vw, 160px); }
+  .b1 { left: 2vw; right: auto; top: 30%; rotate: -10deg; }
+  .b2 { left: 12vw; top: 57%; rotate: 8deg; animation-delay: -4s; }
+  .b3 { left: 3vw; top: 76%; rotate: -5deg; animation-delay: -9s; }
+  .b4 { right: 3vw; top: 27%; rotate: 11deg; animation-delay: -2s; }
+  .b5 { right: 12vw; top: 52%; rotate: -8deg; animation-delay: -11s; }
+  .b6 { right: 2vw; top: 73%; rotate: 6deg; animation-delay: -6s; }
+  .qc.bg.seen { z-index: 920; opacity: 1; filter: none; transform: scale(1.2); animation-play-state: paused; }
+
+  body[data-view="home"] #closestEventLabel { display: none; }
+  body[data-view="home"] .lens-toggle {
+    display: block; position: fixed; z-index: 945; left: 50%; translate: -50% 0;
+    top: max(8px, calc(50vh + 30px - var(--fw) * .53 - 62px));
+    width: 54px; height: 54px; border: 3px solid #1d4f9e; border-radius: 50%; background: #fff; font-size: 1.5rem; cursor: pointer;
+  }
+  .lens-toggle[aria-pressed="true"] { background: #cfe3ff; }
+  .lens:not([hidden]) {
+    display: block; position: fixed; z-index: 940; width: 170px; height: 170px; border-radius: 50%;
+    border: 10px solid #1d4f9e; background: radial-gradient(circle at 30% 28%, rgba(255,255,255,.55), rgba(210,232,255,.08) 45%);
+    box-shadow: 0 10px 24px rgba(20, 30, 60, .35); cursor: grab; touch-action: none; animation: lensPop .55s cubic-bezier(.3, 1.7, .5, 1);
+  }
+  .lens::after { content: ""; position: absolute; left: 88%; top: 82%; width: 22px; height: 80px; border-radius: 12px; background: #1d4f9e; transform-origin: top; rotate: -45deg; }
+  .lens:active { cursor: grabbing; }
+}
+@keyframes lensPop { from { scale: 0; rotate: -90deg; } to { scale: 1; rotate: 0deg; } }
+@media (prefers-reduced-motion: reduce) { .qc.bg, .lens:not([hidden]) { animation: none; } .qc-in { transition: none; } }

@@ -1,7 +1,7 @@
 const CONFIG = {
   storageKey: "pherns_uni_hive_v4",
-  coursePortalUrl: "https://portal.slu.edu.ph",
-  googleCalendarUrl: "https://calendar.google.com",
+  coursePortalUrl: "https://webportal.slu.edu.ph/students/classsched",
+  googleCalendarUrl: "https://calendar.google.com/calendar/u/1/r",
   semesterEndDate: "2027-05-22", // End of Final Exams (SLU AY 2026-2027 Second Semester)
   milestones: [
     { label: "Prelims", date: "2027-02-16" },
@@ -28,10 +28,14 @@ const CONFIG = {
   ],
   // Replace with your real Google Drive folder URLs and direct/public preview URLs for daily random pick
   driveFolders: [
-    { name: "Lecture Notes", url: "https://drive.google.com/drive/folders/YOUR_FOLDER_1" },
-    { name: "Lab Manuals", url: "https://drive.google.com/drive/folders/YOUR_FOLDER_2" },
-    { name: "Photos & Memories", url: "https://drive.google.com/drive/folders/YOUR_FOLDER_3" }
+    { name: "Lecture Notes", url: "https://drive.google.com/drive/folders/1SFBX1GD0Wv8F8S7I-dTVKrNnQTyZF3Yz" },
+    { name: "Lab Manuals", url: "https://drive.google.com/drive/folders/1BtfDjia73EDi8-QD1-Iv_wPD9qKKLJWR" },
+    { name: "Photos & Memories", url: "https://drive.google.com/drive/folders/17DyEL9zQQ5p_OjbKNNE9lsvsmKywxrIf" }
   ],
+  // Daily photo from Google Drive
+  driveApiKey: "AIzaSyAdO6pPzDSaCrwpZkHSXrXbkeH-8zEzTm4",
+  photoFolderId: "17DyEL9zQQ5p_OjbKNNE9lsvsmKywxrIf",
+  // Shown only if Drive can't be reached
   featuredPhotos: [
     { src: "./assets/box-open.png", caption: "Desk Archive #1" },
     { src: "./assets/page-course.png", caption: "Course Sheet #2" },
@@ -391,17 +395,40 @@ document.getElementById("todoForm").addEventListener("submit", (e) => {
   e.target.reset();
 });
 
-// Archive: folders + daily deterministic random photo
-function renderArchive() {
-  const now = new Date();
-  const seed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
-  const pick = CONFIG.featuredPhotos[seed % CONFIG.featuredPhotos.length];
-  document.getElementById("featuredPhotoImg").src = pick.src;
-  document.getElementById("featuredPhotoCaption").textContent = `Daily Featured: ${pick.caption}`;
+// Archive: folder links + one photo a day from the Drive photo folder
+function showPhoto(src, caption) {
+  document.getElementById("featuredPhotoImg").src = src;
+  document.getElementById("featuredPhotoCaption").textContent = caption;
+}
 
+async function renderArchive() {
   document.getElementById("driveFolders").innerHTML = CONFIG.driveFolders
     .map((f) => `<a class="folder-link" href="${f.url}" target="_blank" rel="noopener">${f.name}</a>`)
     .join("");
+
+  // Whole days in local time, so the photo changes at midnight
+  const now = new Date();
+  const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+
+  try {
+    const query = new URLSearchParams({
+      q: `'${CONFIG.photoFolderId}' in parents and mimeType contains 'image/' and trashed = false`,
+      fields: "files(id,name)",
+      orderBy: "name",
+      pageSize: "1000",
+      key: CONFIG.driveApiKey
+    });
+    const res = await fetch(`https://www.googleapis.com/drive/v3/files?${query}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || res.status);
+    if (!data.files.length) throw new Error("No photos found in the folder");
+    const photo = data.files[day % data.files.length];
+    showPhoto(`https://drive.google.com/thumbnail?id=${photo.id}&sz=w1600`, "Photo of the day");
+  } catch (err) {
+    console.warn("Drive photo failed:", err.message);
+    const pick = CONFIG.featuredPhotos[day % CONFIG.featuredPhotos.length];
+    showPhoto(pick.src, `Daily Featured: ${pick.caption}`);
+  }
 }
 
 // Graceful fallback indicator if any PNG/JPG asset is missing or misnamed in assets/

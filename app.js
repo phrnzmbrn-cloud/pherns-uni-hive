@@ -302,4 +302,3 @@ renderArchive();
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) updateCounters();
 });
-```[cite: 4, 5, 6]

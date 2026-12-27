@@ -1,0 +1,85 @@
+/* home.css: load AFTER styles.css */
+
+/* ===== Tune these ===== */
+:root {
+  --frame-w: min(100vw - 32px, 540px);
+  --lift: 0.40;          /* higher = tin and cloth sit higher */
+  --tilt-closed: 16deg;  /* positive = clockwise */
+  --tilt-open: 0deg;     /* leave 0 if box-open.png is already angled */
+}
+
+/* ===== Layer 2: smaller, soft, translucent parallax card ===== */
+.bg-parallax {
+  width: min(90vw, 760px);
+  height: 92vh;
+  height: 92dvh;
+  opacity: 0.82;
+  filter: blur(1px);
+  transform: translate3d(-50%, calc(-50% + var(--parallax-y, 0px)), 0);
+  will-change: transform;
+}
+
+/* ===== Position: same 9:16 frame on every screen ===== */
+.desk-frame,
+.view .desk-frame {
+  max-width: 540px;
+  aspect-ratio: 9 / 16;
+  margin-top: calc(var(--frame-w) * var(--lift) * -1);
+}
+
+/* Gives the home page room to scroll, so the parallax can be seen */
+[data-view-panel="home"] { padding-bottom: 20vh; }
+
+/* ===== Layer 3: stop-motion cloth ===== */
+.under-box-cloth {
+  animation: clothStopMotion 0.8s steps(1, end) infinite;
+}
+
+@keyframes clothStopMotion {
+  0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  25%      { transform: translate(3px, -2px) rotate(1.1deg) scale(1.008); }
+  50%      { transform: translate(-2px, 1px) rotate(-0.7deg) scale(0.996); }
+  75%      { transform: translate(1px, 3px) rotate(0.5deg) scale(1.004); }
+}
+
+/* ===== Tin: tilt, float, squash, glow ===== */
+.box-toggle {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+#boxImage {
+  rotate: var(--tilt-closed);
+  transform-origin: 50% 52%;
+  transition: rotate 260ms cubic-bezier(.34, 1.56, .64, 1),
+              scale 110ms ease, filter 250ms ease;
+}
+
+body[data-box="closed"] #boxImage {
+  animation: tinFloat 3.2s ease-in-out infinite;
+}
+
+body[data-box="open"] #boxImage {
+  rotate: var(--tilt-open);
+  filter: drop-shadow(0 0 14px rgba(40, 120, 230, 0.45));
+}
+
+.box-toggle:active #boxImage { scale: 1.04 0.94; }
+
+@keyframes tinFloat {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -7px; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .box-toggle:hover #boxImage { scale: 1.04; }
+  .box-toggle:active #boxImage { scale: 1.04 0.94; }
+}
+
+.draggable { -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  .under-box-cloth,
+  body[data-box="closed"] #boxImage { animation: none; }
+}

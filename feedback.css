@@ -1,78 +1,244 @@
-.fb-open { position: fixed; z-index: 955; top: calc(env(safe-area-inset-top, 0px) + 10px); right: 10px; width: 52px; height: 52px; border: 3px solid #1d4f9e; border-radius: 14px; background: #fff; color: #1d4f9e; font-size: 1.5rem; box-shadow: 3px 3px 0 #1d4f9e; cursor: pointer; }
-.fb-open:active { transform: translate(3px, 3px); box-shadow: none; }
-@media (min-width: 768px) and (min-height: 600px) { .fb-open { top: auto; right: auto; left: 16px; bottom: 16px; } }
+(() => {
+  // Paste your form address here, e.g. "https://formspree.io/f/abcdwxyz"
+  const ENDPOINT = "https://formspree.io/f/mljnzepw";
+  const WAIT_MS = 30000; // pause between messages (spam guard)
 
-.fb-shade { position: fixed; inset: 0; z-index: 970; display: grid; place-items: center; padding: 16px; overflow: auto; background: rgba(20, 30, 60, .5); }
-.fb-shade [hidden], .fb-shade[hidden] { display: none; }
-.fb-stage { position: relative; width: min(100%, 360px, max(260px, 70vh)); aspect-ratio: 4 / 5; perspective: 1000px; font-family: "Pixelify Sans", "Courier New", monospace; color: #14284f; }
-.fb-note, .fb-paper { position: absolute; inset: 0; }
-/* padding keeps the text inside your background art: adjust if needed */
-.fb-note { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 14% 11% 10%; border-radius: 10px; text-align: center; background: url("./assets/note-bg.png") center / 100% 100% no-repeat, #fdf8ec; }
-.fb-note p { margin: 0; font-size: 1.15rem; line-height: 1.3; }
-.fb-note label { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 4px; font-size: .9rem; text-align: left; }
-.fb-note textarea { flex: 1; min-height: 60px; resize: none; padding: 10px; border: 3px solid #14284f; border-radius: 4px; background: rgba(255, 255, 255, .85); color: inherit; font: 16px/1.4 "Pixelify Sans", "Courier New", monospace; }
-.fb-note button { font: 600 1rem "Pixelify Sans", "Courier New", monospace; color: inherit; cursor: pointer; }
-.fb-note [type=submit] { align-self: center; padding: 8px 22px; border: 3px solid #14284f; border-radius: 4px; background: #cfe3ff; box-shadow: 3px 3px 0 #14284f; }
-.fb-note output { min-height: 1.2em; font-size: .85rem; }
-.fb-note .fb-close { position: absolute; top: 4px; right: 8px; border: 0; background: none; font-size: 1.6rem; }
-.fb-trap { position: absolute; left: -9999px; }
+  const root = document.createElement("div");
+  root.innerHTML = `
+    <button type="button" class="fb-open" aria-label="Leave an anonymous message">✉</button>
+    <div class="fb-shade" hidden>
+      <div class="fb-stage" role="dialog" aria-label="Anonymous message">
+        <form class="fb-note" novalidate>
+          <button type="button" class="fb-close" aria-label="Close">×</button>
+          <p>Hi! this is phern, leave ur messages and suggestions here!</p>
+          <label>your message
+            <textarea maxlength="500" placeholder="type here..."></textarea></label>
+          <input class="fb-trap" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <output aria-live="polite"></output>
+          <button type="submit">send ✦</button>
+        </form>
+        <div class="fb-env" hidden><img src="./assets/envelope.png" alt="" /></div>
+        <p class="fb-done" role="status" hidden>Thank you for your message!</p>
+      </div>
+    </div>`;
+  document.body.append(root);
+  const $ = (s) => root.querySelector(s);
+  const open = $(".fb-open"), shade = $(".fb-shade"), note = $(".fb-note"),
+    text = $("textarea"), status = $("output"), send = $("[type=submit]"),
+    env = $(".fb-env"), done = $(".fb-done");
+  env.firstElementChild.onerror = (e) => e.target.remove(); // drawn envelope stays
+  let busy = false;
 
-.fb-paper { transform-style: preserve-3d; pointer-events: none; }
-.fb-paper .fb-top { clip-path: inset(0 0 50% 0); z-index: 2; }
-.fb-paper .fb-bottom { clip-path: inset(50% 0 0 0); }
-/* drawn envelope, used until envelope.png is uploaded */
-.fb-env { position: absolute; z-index: 5; left: 8%; right: 8%; bottom: 0; aspect-ratio: 3 / 2; }
-.fb-env:not(:has(img)) { border: 3px solid #14284f; background: linear-gradient(to top right, #bcd6fa 49.5%, transparent 50%) left bottom / 50% 100% no-repeat, linear-gradient(to top left, #a9c8f5 49.5%, transparent 50%) right bottom / 50% 100% no-repeat, #dbeaff; }
-.fb-env img { width: 100%; height: 100%; object-fit: contain; }
-.fb-done { position: absolute; inset: 40% 0 auto; margin: 0 auto; width: max-content; padding: 12px 20px; border: 3px solid #14284f; background: #fff; font-size: 1.3rem; }
-/* the back of the folded half is blank paper */
-.fb-paper .fb-top > * { animation: fbBlank .7s forwards; }
-@keyframes fbBlank { 45%, 100% { visibility: hidden; } }
+  const show = (on) => {
+    shade.hidden = !on;
+    if (on) text.focus(); else open.focus();
+  };
+  open.onclick = () => show(true);
+  $(".fb-close").onclick = () => show(false);
+  shade.addEventListener("click", (e) => { if (e.target === shade && !busy) show(false); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !shade.hidden && !busy) show(false); });
 
-/* ===== Media player note: text sits inside the player's white screen ===== */
-.fb-shade { padding: 8px; }
-.fb-stage { width: min(100%, 500px, max(300px, 82vh)); aspect-ratio: 1; }
-.fb-note { gap: 5px; padding: 10% 5% 25% 8%; border-radius: 0; background: url("./assets/note-bg.png") center / 100% 100% no-repeat; }
-.fb-note p { font-size: clamp(.85rem, 3.9vw, 1.15rem); line-height: 1.2; }
-.fb-note label { font-size: .8rem; }
-.fb-note textarea { min-height: 40px; padding: 7px; border-width: 2px; }
-.fb-note [type=submit] { padding: 4px 18px; border-width: 2px; }
-.fb-note output { min-height: 1em; line-height: 1; font-size: .75rem; }
-/* the player's own × closes the note */
-.fb-note .fb-close { top: 1%; right: 2%; width: 8%; aspect-ratio: 1; padding: 0; opacity: 0; }
-.fb-note .fb-close:focus-visible { opacity: .5; }
-.fb-env { left: 14%; right: 14%; aspect-ratio: 488 / 344; }
+  note.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    const message = text.value.trim();
+    const last = Number(localStorage.getItem("pherns_fb_last") || 0);
+    if ($(".fb-trap").value) return; // only bots fill the hidden box
+    if (message.length < 2) return (status.textContent = "write a little something first!");
+    if (Date.now() - last < WAIT_MS) return (status.textContent = "one moment, then send again.");
+    if (!ENDPOINT.startsWith("https://")) return (status.textContent = "messages aren't connected yet.");
 
-/* ===== Send animation: envelope, wind and Joker card ===== */
-.fb-fx { position: fixed; inset: 0; z-index: 980; overflow: hidden; pointer-events: none; display: grid; place-items: center; font-family: "Pixelify Sans", "Courier New", monospace; color: #14284f; }
-.fb-fx > * { grid-area: 1 / 1; }
-.fb-fx .fb-paper { position: fixed; z-index: 6; perspective: 1000px; }
-.ev { position: relative; width: min(320px, 78vw); aspect-ratio: 488 / 344; perspective: 900px; opacity: 0; margin-top: 8vh; }
-.ev > * { position: absolute; inset: 0; }
-.ev-back { z-index: 1; background: #b98582; border-radius: 4px; }
-.ev > .ev-letter { z-index: 2; inset: -20% 10% auto; height: 70%; opacity: 0; background: url("./assets/note-bg.png") top / 100% auto, #fff; border-radius: 6px; }
-.ev-pocket, .ev-flap i { background: url("./assets/envelope.png") center / 100% 100%; }
-.ev-pocket { z-index: 3; clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); }
-.ev > .ev-flap { z-index: 1; transform-origin: top center; transform-style: preserve-3d; }
-.ev-flap i, .ev-flap b { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; clip-path: polygon(0 0, 100% 0, 97% 18%, 59% 68%, 54% 74%, 50% 76%, 46% 74%, 41% 68%, 3% 18%); }
-.ev-flap b { transform: rotateY(180deg); background: linear-gradient(#d9a8a4, #c9948f); }
-.ev > .ev-seal { z-index: 5; inset: 66% auto auto 50%; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #e88aa0, #a83c5c); color: #ffe6ee; font-size: 22px; box-shadow: 0 3px 6px rgba(60, 10, 30, .4); opacity: 0; }
-.fb-fx > .fb-flyer { position: absolute; left: -25vw; will-change: transform; }
-.jk { position: relative; width: min(260px, 66vw); aspect-ratio: 480 / 684; perspective: 1000px; opacity: 0; }
-.jk-face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 16px 36px rgba(0, 0, 0, .4); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.jk-face img { width: 100%; height: 100%; object-fit: cover; }
-.jk-thanks { transform: rotateY(180deg); padding: 24px; border: 6px double #16161a; color: #16161a; text-align: center; font-size: 1.8rem; line-height: 1.35; }
+    busy = true;
+    send.disabled = true;
+    status.textContent = "sending...";
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ message })
+      });
+      if (!res.ok) throw new Error(res.status);
+      localStorage.setItem("pherns_fb_last", String(Date.now()));
+      status.textContent = "";
+      await foldAndPost();
+      text.value = "";
+    } catch (err) {
+      console.warn("Message not sent:", err);
+      status.textContent = "couldn't send. your message is still here.";
+    }
+    busy = false;
+    send.disabled = false;
+  });
 
-/* ===== Curled paper, clipped pocket, gust landing ===== */
-.fb-fx .fb-paper { transform-style: preserve-3d; }
-.pc-base, .pc-strip { position: absolute; left: 0; width: 100%; transform-style: preserve-3d; }
-.pc-base { top: 50%; height: 50%; }
-.pc-strip { bottom: 100%; transform-origin: bottom; }
-.pc-face, .pc-back { position: absolute; left: 0; bottom: 0; width: 100%; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.pc-base > .pc-face { top: 0; bottom: auto; }
-.pc-face > .fb-note { position: absolute; left: 0; right: auto; }
-.pc-back { height: calc(100% + 1px); transform: rotateX(180deg); background: #eceff9; }
-/* the letter can only be seen inside the envelope's width and above its bottom edge */
-.ev > .ev-slot { z-index: 2; inset: -90% 3% 2%; overflow: hidden; perspective: 700px; }
-.ev-slot .ev-letter { position: absolute; left: 7.5%; width: 85%; top: 0; height: 30%; opacity: 0; background: linear-gradient(160deg, #fff, #e4e8f5); box-shadow: inset 0 -14px 18px -14px rgba(40, 50, 100, .4); transform-origin: bottom; }
-.jk { z-index: 8; }
+  const EASE = "cubic-bezier(.45, .05, .25, 1)";
+  const run = (el, frames, ms, opts) =>
+    el.animate(frames, { duration: ms, easing: EASE, fill: "forwards", ...opts }).finished;
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  const make = (cls, html = "", parent) => {
+    const el = document.createElement("div");
+    el.className = cls;
+    el.innerHTML = html;
+    parent?.append(el);
+    return el;
+  };
+
+  async function foldAndPost() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      note.style.visibility = "hidden";
+      done.hidden = false;
+      await pause(2200);
+    } else {
+      const fx = make("fb-fx", "", shade);
+      try {
+        await postLetter(fx);
+        await windAway(fx);
+      } finally {
+        fx.remove();
+      }
+    }
+    done.hidden = true;
+    note.style.visibility = "";
+  }
+
+  // Load the pictures early so nothing pops in half-drawn
+  ["envelope", "joker-card"].forEach((n) => { new Image().src = `./assets/${n}.png`; });
+  const SPRING = "cubic-bezier(.34, 1.3, .5, 1)";
+  const STRIPS = 7;
+
+  // The top half is cut into hinged strips, so it bends like paper instead of a board
+  function curlPaper(fx, r) {
+    const paper = make("fb-paper", "", fx);
+    Object.assign(paper.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    const piece = (parent, top, height) => {
+      const face = make("pc-face", "", parent);
+      const copy = note.cloneNode(true);
+      copy.inert = true;
+      Object.assign(copy.style, { height: `${r.height}px`, width: `${r.width}px`, top: `${-top}px`, bottom: "auto" });
+      face.style.height = `${height + 1}px`;
+      face.append(copy);
+    };
+    const base = make("pc-base", "", paper);
+    piece(base, r.height / 2, r.height / 2);
+    const h = r.height / 2 / STRIPS;
+    let parent = base;
+    const strips = Array.from({ length: STRIPS }, (_, i) => {
+      const strip = make("pc-strip", "", parent);
+      strip.style.height = `${h}px`;
+      piece(strip, r.height / 2 - h * (i + 1), h);
+      make("pc-back", "", strip);
+      parent = strip;
+      return strip;
+    });
+    return { paper, strips };
+  }
+
+  // The envelope-opening video in reverse: curl, slide into the pocket, close, seal
+  async function postLetter(fx) {
+    const r = note.getBoundingClientRect();
+    const { paper, strips } = curlPaper(fx, r);
+    const env = make("ev", `<div class="ev-back"></div><div class="ev-slot"><div class="ev-letter"></div></div>
+      <div class="ev-pocket"></div><div class="ev-flap"><i></i><b></b></div><div class="ev-seal">★</div>`, fx);
+    const [, slot, , flap, seal] = env.children;
+    const letter = slot.firstChild;
+    flap.style.transform = "rotateX(180deg)";
+    note.style.visibility = "hidden";
+
+    const deg = (a) => ({ transform: `rotateX(${a}deg)` });
+    await Promise.all(strips.map((strip, i) => run(strip, i === 0
+      ? [deg(0), deg(-42), deg(-150), { ...deg(-183), offset: .85 }, deg(-178)]
+      : [deg(0), { ...deg(-24), offset: .4 }, { ...deg(-9), offset: .7 }, { ...deg(3), offset: .87 }, deg(0)],
+      1150, { delay: (STRIPS - 1 - i) * 35 })));
+
+    const e = env.getBoundingClientRect();
+    const scale = (e.width * 0.8) / r.width;
+    const dx = e.left + e.width / 2 - (r.left + r.width / 2);
+    const dy = e.top + e.height * 0.085 - (r.top + r.height / 2) - (r.height / 4) * scale;
+    await Promise.all([
+      run(env, [{ opacity: 0, transform: "translateY(90px) scale(.85)" }, { opacity: 1, transform: "none" }], 750, { easing: SPRING }),
+      run(paper, [{ transform: "none" },
+        { transform: `translate(${dx * .6}px, ${dy - 50}px) scale(${(1 + scale) / 2}) rotate(-6deg)`, offset: .55 },
+        { transform: `translate(${dx}px, ${dy}px) scale(${scale}) rotate(0deg)` }], 900)
+    ]);
+    await Promise.all([
+      run(letter, [{ opacity: 0 }, { opacity: 1 }], 120),
+      run(paper, [{ opacity: 1 }, { opacity: 0 }], 220)
+    ]);
+    // ends at 60%–97% of the envelope: fully hidden behind the pocket
+    await run(letter, [
+      { opacity: 1, top: "37.2%", height: "30.3%", transform: "rotateX(0deg)", borderRadius: "6px" },
+      { opacity: 1, top: "48.9%", height: "29.3%", transform: "rotateX(24deg) rotate(-2deg)", borderRadius: "50% 50% 8px 8px / 16% 16% 8px 8px", offset: .35 },
+      { opacity: 1, top: "69.1%", height: "24.5%", transform: "rotateX(-14deg) rotate(1.5deg)", borderRadius: "30% 30% 14px 14px / 10% 10% 14px 14px", offset: .7 },
+      { opacity: 1, top: "79.8%", height: "19.7%", transform: "rotateX(0deg)", borderRadius: "6px" }
+    ], 1100);
+    await run(flap, [deg(180), deg(90)], 320, { easing: "ease-in" });
+    flap.style.zIndex = 4;
+    await run(flap, [deg(90), { ...deg(-9), offset: .7 }, deg(0)], 450, { easing: "ease-out" });
+    slot.hidden = true;
+    await run(seal, [{ opacity: 0, scale: 2.2 }, { opacity: 1, scale: .85, offset: .65 }, { opacity: 1, scale: 1 }], 450, { easing: SPRING });
+    await pause(200);
+  }
+
+  // Smooth curved flight through four control points (a Bezier curve)
+  function path(points, look, steps = 40) {
+    return Array.from({ length: steps + 1 }, (_, i) => {
+      const t = i / steps, u = 1 - t;
+      const w = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+      const [x, y] = [0, 1].map((k) => w.reduce((sum, v, j) => sum + v * points[j][k], 0));
+      return { transform: `translate(${x}px, ${y}px) ${look(t)}` };
+    });
+  }
+
+  // The envelope leaves with a flock, and the Joker rides the same gust in
+  async function windAway(fx) {
+    const W = innerWidth, H = innerHeight;
+    const env = fx.querySelector(".ev");
+    // A leaf in the wind: steady drift, two layered swells, slow tumbling
+    const leaf = (x0, y0, x1, lift, p, spin, size) => Array.from({ length: 81 }, (_, i) => {
+      const t = i / 80, a = t * Math.PI * 2;
+      const x = x0 + (x1 - x0) * t + Math.sin(a * 1.5 + p) * W * .05;
+      const y = y0 - H * .2 * t + Math.sin(a * 1.2 + p) * lift + Math.sin(a * 2.7 + p * 2) * lift * .3;
+      return { transform: `translate(${x}px, ${y}px) perspective(600px) rotate(${Math.sin(a * 1.4 + p) * 35 + spin * t}deg) rotateX(${Math.sin(a * 1.8 + p) * 50}deg) rotateY(${Math.sin(a * 1.3 + p * 3) * 60}deg) scale(${size})` };
+    });
+    const flights = [run(env, leaf(0, 0, W, H * .12, 0, 90, 1).map((k, i) => i ? k : { transform: "none" })
+      .map((k, i) => ({ ...k, scale: 1 - i / 160, opacity: 1 })), 2600, { easing: "cubic-bezier(.45, 0, .8, .8)" })];
+    for (let i = 0; i < 16; i++) {
+      const flyer = document.createElement("img");
+      flyer.src = "./assets/envelope.png";
+      flyer.alt = "";
+      flyer.className = "fb-flyer";
+      const size = 0.35 + Math.random() * 1.1;
+      flyer.style.width = `${size * 100}px`;
+      if (size > 1.2) flyer.style.filter = "blur(2px)";
+      fx.append(flyer);
+      flights.push(run(flyer, leaf(0, H * (.2 + Math.random() * .75), W * 1.6, H * (.06 + Math.random() * .12),
+        Math.random() * 6, (Math.random() - .5) * 360, 1), 4200 - size * 900 + Math.random() * 500,
+        { delay: i * 90, easing: "linear", fill: "both" }));
+    }
+    const gust = joker(fx);
+    await Promise.all([...flights, gust]);
+  }
+
+  async function joker(fx) {
+    const card = make("jk", `<div class="jk-face"><img src="./assets/joker-card.png" alt="Joker card" /></div>
+      <div class="jk-face jk-thanks" role="status">Thank you for your message!</div>`, fx);
+    const [front, back] = card.children;
+    await front.firstChild.decode().catch(() => {});
+    const W = innerWidth, H = innerHeight;
+    await run(card, path([[-W * .9, H * .18], [-W * .15, -H * .45], [W * .38, H * .12], [0, 0]],
+      (t) => `rotate(${(1 - t) * -200 + Math.sin(t * 9) * 12 * (1 - t)}deg) scale(${.3 + t * .7})`)
+      .map((f) => ({ ...f, opacity: 1 })), 2100, { delay: 450, easing: "cubic-bezier(.3, .5, .3, 1)" });
+    // landing bounce
+    await run(card, [{ transform: "none", opacity: 1 }, { transform: "translateY(12px) scale(1.07, .93)", opacity: 1, offset: .35 },
+      { transform: "translateY(-10px) scale(.97, 1.04)", opacity: 1, offset: .7 }, { transform: "none", opacity: 1 }], 520);
+    await pause(700);
+    await Promise.all([
+      run(front, [{ transform: "rotateY(0deg)" }, { transform: "rotateY(180deg)" }], 900, { easing: SPRING }),
+      run(back, [{ transform: "rotateY(-180deg)" }, { transform: "rotateY(0deg)" }], 900, { easing: SPRING })
+    ]);
+    const d = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    const stamp = make("jk-stamp", `RECEIVED<small>${d}<br>BAGUIO CITY</small>`, back);
+    await run(stamp, [{ opacity: 0, scale: 2 }, { opacity: 1, scale: .92, offset: .7 }, { opacity: 1, scale: 1 }], 350);
+    await pause(1900);
+    await run(card, [{ opacity: 1 }, { opacity: 0 }], 400);
+  }
+})();

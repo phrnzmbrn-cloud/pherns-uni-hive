@@ -460,6 +460,12 @@ body:not([data-box="open"]) .milestone-tag { display: none; }
   flex: none;
 }
 
+.milestone-tag.on .flag-item,
+.milestone-tag:focus-visible .flag-item { display: flex; }
+@media (hover: hover) {
+  .milestone-tag:hover .flag-item { display: flex; }
+}
+
 /* Disc: glow and tilt follow playback, on every screen */
 .disc-btn { transition: transform .5s; }
 .disc-btn.playing { transform: perspective(300px) rotateX(10deg); box-shadow: 0 0 0 4px #9fd8ff, 0 0 22px 8px #d9b8ff; }

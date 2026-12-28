@@ -92,7 +92,6 @@
       try {
         await postLetter(fx);
         await windAway(fx);
-        await joker(fx);
       } finally {
         fx.remove();
       }
@@ -101,88 +100,135 @@
     note.style.visibility = "";
   }
 
-  // The envelope-opening video in reverse: fold, slide in, close the flap, seal
-  async function postLetter(fx) {
-    const r = note.getBoundingClientRect();
+  // Load the pictures early so nothing pops in half-drawn
+  ["envelope", "joker-card"].forEach((n) => { new Image().src = `./assets/${n}.png`; });
+  const SPRING = "cubic-bezier(.34, 1.3, .5, 1)";
+  const STRIPS = 7;
+
+  // The top half is cut into hinged strips, so it bends like paper instead of a board
+  function curlPaper(fx, r) {
     const paper = make("fb-paper", "", fx);
     Object.assign(paper.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
-    const [, top] = ["fb-bottom", "fb-top"].map((cls) => {
-      const half = note.cloneNode(true);
-      half.classList.add(cls);
-      half.inert = true;
-      paper.append(half);
-      return half;
+    const piece = (parent, top, height) => {
+      const face = make("pc-face", "", parent);
+      const copy = note.cloneNode(true);
+      copy.inert = true;
+      Object.assign(copy.style, { height: `${r.height}px`, width: `${r.width}px`, top: `${-top}px`, bottom: "auto" });
+      face.style.height = `${height + 1}px`;
+      face.append(copy);
+    };
+    const base = make("pc-base", "", paper);
+    piece(base, r.height / 2, r.height / 2);
+    const h = r.height / 2 / STRIPS;
+    let parent = base;
+    const strips = Array.from({ length: STRIPS }, (_, i) => {
+      const strip = make("pc-strip", "", parent);
+      strip.style.height = `${h}px`;
+      piece(strip, r.height / 2 - h * (i + 1), h);
+      make("pc-back", "", strip);
+      parent = strip;
+      return strip;
     });
-    const env = make("ev", `<div class="ev-back"></div><div class="ev-letter"></div>
+    return { paper, strips };
+  }
+
+  // The envelope-opening video in reverse: curl, slide into the pocket, close, seal
+  async function postLetter(fx) {
+    const r = note.getBoundingClientRect();
+    const { paper, strips } = curlPaper(fx, r);
+    const env = make("ev", `<div class="ev-back"></div><div class="ev-slot"><div class="ev-letter"></div></div>
       <div class="ev-pocket"></div><div class="ev-flap"><i></i><b></b></div><div class="ev-seal">★</div>`, fx);
-    const [, letter, , flap, seal] = env.children;
+    const [, slot, , flap, seal] = env.children;
+    const letter = slot.firstChild;
     flap.style.transform = "rotateX(180deg)";
     note.style.visibility = "hidden";
 
-    await run(top, [{ transform: "rotateX(0deg)" }, { transform: "rotateX(-178deg)", filter: "brightness(.92)" }], 800);
+    const deg = (a) => ({ transform: `rotateX(${a}deg)` });
+    await Promise.all(strips.map((strip, i) => run(strip, i === 0
+      ? [deg(0), deg(-42), deg(-150), { ...deg(-183), offset: .85 }, deg(-178)]
+      : [deg(0), { ...deg(-24), offset: .4 }, { ...deg(-9), offset: .7 }, { ...deg(3), offset: .87 }, deg(0)],
+      1150, { delay: (STRIPS - 1 - i) * 35 })));
+
     const e = env.getBoundingClientRect();
     const scale = (e.width * 0.8) / r.width;
     const dx = e.left + e.width / 2 - (r.left + r.width / 2);
-    // the folded note is the lower half, so aim its middle above the envelope
-    const dy = e.top - e.height * 0.2 - (r.top + r.height / 2) - (r.height / 4) * scale;
+    const dy = e.top + e.height * 0.085 - (r.top + r.height / 2) - (r.height / 4) * scale;
     await Promise.all([
-      run(env, [{ opacity: 0, transform: "translateY(80px) scale(.9)" }, { opacity: 1, transform: "none" }], 700),
-      run(paper, [{ transform: "none" }, { transform: `translate(${dx}px, ${dy}px) scale(${scale})` }], 800)
+      run(env, [{ opacity: 0, transform: "translateY(90px) scale(.85)" }, { opacity: 1, transform: "none" }], 750, { easing: SPRING }),
+      run(paper, [{ transform: "none" },
+        { transform: `translate(${dx * .6}px, ${dy - 50}px) scale(${(1 + scale) / 2}) rotate(-6deg)`, offset: .55 },
+        { transform: `translate(${dx}px, ${dy}px) scale(${scale}) rotate(0deg)` }], 900)
     ]);
     await Promise.all([
-      run(paper, [{ opacity: 1 }, { opacity: 0 }], 250),
-      run(letter, [{ opacity: 0 }, { opacity: 1 }], 200)
+      run(letter, [{ opacity: 0 }, { opacity: 1 }], 120),
+      run(paper, [{ opacity: 1 }, { opacity: 0 }], 220)
     ]);
-    await run(letter, [{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(92%)", opacity: 1 }], 800);
-    await run(flap, [{ transform: "rotateX(180deg)" }, { transform: "rotateX(90deg)" }], 300, { easing: "ease-in" });
+    // ends at 60%–97% of the envelope: fully hidden behind the pocket
+    await run(letter, [
+      { opacity: 1, top: "37.2%", height: "30.3%", transform: "rotateX(0deg)", borderRadius: "6px" },
+      { opacity: 1, top: "48.9%", height: "29.3%", transform: "rotateX(24deg) rotate(-2deg)", borderRadius: "50% 50% 8px 8px / 16% 16% 8px 8px", offset: .35 },
+      { opacity: 1, top: "69.1%", height: "24.5%", transform: "rotateX(-14deg) rotate(1.5deg)", borderRadius: "30% 30% 14px 14px / 10% 10% 14px 14px", offset: .7 },
+      { opacity: 1, top: "79.8%", height: "19.7%", transform: "rotateX(0deg)", borderRadius: "6px" }
+    ], 1100);
+    await run(flap, [deg(180), deg(90)], 320, { easing: "ease-in" });
     flap.style.zIndex = 4;
-    await run(flap, [{ transform: "rotateX(90deg)" }, { transform: "rotateX(0deg)" }], 350, { easing: "ease-out" });
-    letter.hidden = true;
-    await run(seal, [{ opacity: 0, scale: 2.2 }, { opacity: 1, scale: .9, offset: .7 }, { opacity: 1, scale: 1 }], 450);
-    await pause(250);
+    await run(flap, [deg(90), { ...deg(-9), offset: .7 }, deg(0)], 450, { easing: "ease-out" });
+    slot.hidden = true;
+    await run(seal, [{ opacity: 0, scale: 2.2 }, { opacity: 1, scale: .85, offset: .65 }, { opacity: 1, scale: 1 }], 450, { easing: SPRING });
+    await pause(200);
   }
 
-  // The flying-paper video: the letter and its friends tumble past on the wind
+  // Smooth curved flight through four control points (a Bezier curve)
+  function path(points, look, steps = 40) {
+    return Array.from({ length: steps + 1 }, (_, i) => {
+      const t = i / steps, u = 1 - t;
+      const w = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+      const [x, y] = [0, 1].map((k) => w.reduce((sum, v, j) => sum + v * points[j][k], 0));
+      return { transform: `translate(${x}px, ${y}px) ${look(t)}` };
+    });
+  }
+
+  // The envelope leaves with a flock, and the Joker rides the same gust in
   async function windAway(fx) {
+    const W = innerWidth, H = innerHeight;
     const env = fx.querySelector(".ev");
-    const flights = [run(env, [
-      { transform: "none", opacity: 1 },
-      { transform: "translate(-6vw, 2vh) rotate(-8deg)", opacity: 1, offset: .2 },
-      { transform: "translate(110vw, -30vh) rotate3d(.4, 1, .3, 320deg) scale(.55)", opacity: 1 }
-    ], 1700)];
-    for (let i = 0; i < 12; i++) {
+    const flights = [run(env, path([[0, 0], [-W * .22, H * .12], [W * .2, -H * .2], [W * .95, -H * .5]],
+      (t) => `rotate(${Math.sin(t * 6) * 14}deg) rotateY(${t * 300}deg) scale(${1 - t * .5})`)
+      .map((f) => ({ ...f, opacity: 1 })), 1900, { easing: "cubic-bezier(.4, 0, .7, .7)" })];
+    for (let i = 0; i < 16; i++) {
       const flyer = document.createElement("img");
       flyer.src = "./assets/envelope.png";
       flyer.alt = "";
       flyer.className = "fb-flyer";
-      const size = 0.4 + Math.random() * 1.3; // big = near the camera
-      flyer.style.width = `${size * 110}px`;
-      flyer.style.top = `${5 + Math.random() * 80}vh`;
-      if (size > 1.4) flyer.style.filter = "blur(3px)";
+      const size = 0.35 + Math.random() * 1.1;
+      flyer.style.width = `${size * 100}px`;
+      if (size > 1.2) flyer.style.filter = "blur(2px)";
       fx.append(flyer);
-      const lift = () => (Math.random() - 0.5) * 40;
-      const spin = () => `rotate3d(${Math.random()}, ${Math.random()}, ${Math.random() - 0.5}, ${Math.random() * 540 - 270}deg)`;
-      flights.push(run(flyer, [
-        { transform: `translate(0, 0) ${spin()}` },
-        { transform: `translate(45vw, ${lift()}vh) ${spin()}` },
-        { transform: `translate(80vw, ${lift()}vh) ${spin()}` },
-        { transform: `translate(135vw, ${lift()}vh) ${spin()}` }
-      ], 2100 - size * 500, { delay: i * 90, easing: "cubic-bezier(.3, .2, .6, .9)" }));
+      const y = H * (.15 + Math.random() * .75), wave = H * (.12 + Math.random() * .2), phase = Math.random() * 6;
+      flights.push(run(flyer, path([[0, y], [W * .45, y - wave * 2], [W * .7, y + wave], [W * 1.6, y - wave]],
+        (t) => `rotate(${Math.sin(t * 7 + phase) * 28}deg) rotateY(${Math.sin(t * 5 + phase) * 70}deg) scale(${.8 + Math.sin(t * 3) * .3})`),
+        2900 - size * 600, { delay: i * 85, easing: "linear" }));
     }
-    await Promise.all(flights);
+    const gust = joker(fx);
+    await Promise.all([...flights, gust]);
   }
 
   async function joker(fx) {
     const card = make("jk", `<div class="jk-face"><img src="./assets/joker-card.png" alt="Joker card" /></div>
       <div class="jk-face jk-thanks" role="status">Thank you for your message!</div>`, fx);
-    await run(card, [{ opacity: 0, transform: "translateY(60px) rotate(-14deg) scale(.6)" }, { opacity: 1, transform: "none" }], 700,
-      { easing: "cubic-bezier(.2, 1.25, .4, 1)" });
-    await pause(900);
-    // each face turns on its own, which flips reliably on phones too
     const [front, back] = card.children;
+    await front.firstChild.decode().catch(() => {});
+    const W = innerWidth, H = innerHeight;
+    await run(card, path([[-W * .9, H * .18], [-W * .15, -H * .45], [W * .38, H * .12], [0, 0]],
+      (t) => `rotate(${(1 - t) * -200 + Math.sin(t * 9) * 12 * (1 - t)}deg) scale(${.3 + t * .7})`)
+      .map((f) => ({ ...f, opacity: 1 })), 2100, { delay: 450, easing: "cubic-bezier(.3, .5, .3, 1)" });
+    // landing bounce
+    await run(card, [{ transform: "none", opacity: 1 }, { transform: "translateY(12px) scale(1.07, .93)", opacity: 1, offset: .35 },
+      { transform: "translateY(-10px) scale(.97, 1.04)", opacity: 1, offset: .7 }, { transform: "none", opacity: 1 }], 520);
+    await pause(700);
     await Promise.all([
-      run(front, [{ transform: "rotateY(0deg)" }, { transform: "rotateY(180deg)" }], 900),
-      run(back, [{ transform: "rotateY(-180deg)" }, { transform: "rotateY(0deg)" }], 900)
+      run(front, [{ transform: "rotateY(0deg)" }, { transform: "rotateY(180deg)" }], 900, { easing: SPRING }),
+      run(back, [{ transform: "rotateY(-180deg)" }, { transform: "rotateY(0deg)" }], 900, { easing: SPRING })
     ]);
     await pause(1900);
     await run(card, [{ opacity: 1 }, { opacity: 0 }], 400);

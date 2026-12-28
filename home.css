@@ -414,8 +414,29 @@ body, button, input, select, textarea,
 }
 
 .featured-photo-card { margin: 0; }
-
 @media (max-width: 767px), (max-height: 599px) {
   body:not([data-view="home"]) .hud { position: relative; top: 0; }
   body:not([data-view="home"]) .stage { padding-bottom: 80px; }
+  body[data-view="home"] .closest-event::after { content: "★ tap me"; }
 }
+
+/* Next milestone tag */
+.milestone-tag { position: absolute; z-index: 30; left: 50%; top: 49%; translate: -50% 0; display: flex; gap: 6px; align-items: center; padding: 5px 10px; border: 2px solid #1d4f9e; border-radius: 99px; background: #fffdf8; color: #1236a8; font-weight: 700; font-size: .85rem; white-space: nowrap; cursor: pointer; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.milestone-tag span, body:not([data-box="open"]) .milestone-tag { display: none; }
+.milestone-tag.on span, .milestone-tag:focus-visible span { display: inline; }
+@media (hover: hover) { .milestone-tag:hover span { display: inline; } }
+
+/* Disc: glow and tilt follow playback, on every screen */
+.disc-btn { transition: transform .5s; }
+.disc-btn.playing { transform: perspective(300px) rotateX(10deg); box-shadow: 0 0 0 4px #9fd8ff, 0 0 22px 8px #d9b8ff; }
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference), (max-height: 599px) and (prefers-reduced-motion: no-preference) {
+  .disc-btn.playing { animation: discSpin 7s linear infinite, discFloat 3.2s ease-in-out infinite, discHolo 4s linear infinite; animation-play-state: running; }
+}
+@media (prefers-reduced-motion: reduce) { .disc-btn.playing { transform: none; } }
+
+/* Intro on graph paper */
+.intro { width: min(92vw, 380px); padding: 24px 22px; border: 3px solid #1d4f9e; border-radius: 8px; color: #14284f; box-shadow: 6px 6px 0 #1d4f9e; text-align: center; background: linear-gradient(rgba(47,111,214,.16) 1px, transparent 1px) 0 0 / 100% 20px, linear-gradient(90deg, rgba(47,111,214,.16) 1px, transparent 1px) 0 0 / 20px 100%, #fffdf8; }
+.intro::backdrop { background: rgba(20, 30, 60, .55); }
+.intro h2 { margin: 0 0 12px; font-size: 1.4rem; }
+.intro ul { text-align: left; padding-left: 20px; line-height: 1.5; }
+.intro button { padding: 9px 34px; border: 2px solid #14284f; border-radius: 8px; background: #cfe3ff; color: inherit; font-weight: 700; box-shadow: 3px 3px 0 #14284f; cursor: pointer; }

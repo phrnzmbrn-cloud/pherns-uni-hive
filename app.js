@@ -120,12 +120,18 @@ function updateCounters() {
   document.getElementById("closestEventLabel").textContent = label;
   document.getElementById("nbNext").textContent = `✶ ${label} ✶`;
 
-  // Show all upcoming milestones in the tin box flag tag
-  const allLabels = list
-    .map((m) => `${Math.max(0, daysFromToday(m.date))}d till ${m.label}`)
-    .join(" · ");
-  tag.lastChild.textContent = allLabels;
-  tag.setAttribute("aria-label", `Upcoming milestones: ${allLabels}`);
+ // Show all upcoming milestones in the tin box flag tag (one row per milestone)
+  const items = list.map((m) => {
+    const span = document.createElement("span");
+    span.className = "flag-item";
+    span.textContent = `${Math.max(0, daysFromToday(m.date))} days till ${m.label.toLowerCase()}`;
+    return span;
+  });
+  tag.lastChild.replaceChildren(...items);
+  tag.setAttribute(
+    "aria-label",
+    `Upcoming milestones: ${list.map((m) => `${Math.max(0, daysFromToday(m.date))} days till ${m.label}`).join(", ")}`
+  );
 
   // Colour the countdown letter by letter, wrapping only between words
   const days = Math.max(0, daysFromToday(CONFIG.semesterEndDate));

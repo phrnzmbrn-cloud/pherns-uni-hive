@@ -40,9 +40,9 @@ const QuoteStore = {
       return all;
     } catch { return this.cached(); } // offline: last copy
   },
-  async add(text) {
+ async add(text) {
     if (!this.online) return this.save([...this.cached(), { id: `q${Date.now()}`, text }]);
-    await this.request("quotes", { method: "POST", body: JSON.stringify({ text }) }, true);
+    await this.request("quotes", { method: "POST", body: JSON.stringify({ text }) }, false);
   },
   async remove(id) {
     if (!this.online) return this.save(this.cached().filter((q) => q.id !== id));

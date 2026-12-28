@@ -111,3 +111,7 @@
   75% { transform: translate(1px, 2px) rotate(.6deg); }
 }
 @media (prefers-reduced-motion: reduce) { .lens-img { animation: none; } }
+
+.q-login { flex-wrap: wrap; margin-top: 8px; }
+.q-login[hidden] { display: none; }
+.q-login input { flex-basis: 100%; }

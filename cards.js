@@ -48,6 +48,29 @@ const QuoteStore = {
   const quotes = async () =>
     [...STOCK.map((text, i) => ({ id: `s${i}`, text })), ...(await QuoteStore.list())];
 
+  // Deals different quotes each time; none repeats until the whole pool has been shown
+  function pickQuotes(all, count) {
+    const key = "pherns_quote_seen";
+    let seen = [];
+    try { seen = JSON.parse(localStorage.getItem(key)) || []; } catch {}
+    const picked = [];
+    while (picked.length < Math.min(count, all.length)) {
+      let pool = all.filter((q) => !seen.includes(q.id) && !picked.includes(q));
+      if (!pool.length) {
+        seen = picked.map((q) => q.id); // new cycle: this deal stays on cooldown
+        pool = all.filter((q) => !picked.includes(q));
+        const last = localStorage.getItem("pherns_quote_last");
+        if (pool.length > 1) pool = pool.filter((q) => q.id !== last);
+      }
+      const q = pool[Math.floor(Math.random() * pool.length)];
+      picked.push(q);
+      seen.push(q.id);
+    }
+    localStorage.setItem(key, JSON.stringify(seen));
+    localStorage.setItem("pherns_quote_last", picked.at(-1)?.id || "");
+    return picked;
+  }
+
   const make = (tag, cls, html = "") => {
     const el = document.createElement(tag);
     el.className = cls;
@@ -78,15 +101,12 @@ const QuoteStore = {
   });
 
   async function deal() {
-    const all = await quotes();
-    const ids = all.map((q) => q.id);
+    // phones show one card; wide screens show six with six different quotes
+    const picked = pickQuotes(await quotes(), wide.matches ? backdrop.length : 1);
     const first = draw("card", CARDS);
     const rest = CARDS.filter((c) => c !== first).sort(() => Math.random() - 0.5);
     backdrop.forEach((el, i) => {
-      const id = draw("quote", ids);
-      const q = all.find((x) => x.id === id);
-      // phones show one card (the first); wide screens show all six
-      fill(el, i === 0 ? first : rest[i - 1], q.text);
+      if (picked[i]) fill(el, i === 0 ? first : rest[i - 1], picked[i].text);
     });
   }
 
@@ -142,12 +162,7 @@ const QuoteStore = {
   big.addEventListener("pointercancel", endPull); // let go early or scroll: snaps back
 
   async function showOne(picked) {
-    const all = await quotes();
-    let q = picked;
-    if (!q) {
-      const id = draw("quote", all.map((a) => a.id));
-      q = all.find((x) => x.id === id);
-    }
+    const q = picked || pickQuotes(await quotes(), 1)[0];
     big.classList.remove("seen");
     fill(big, draw("card", CARDS), q.text);
     setTimeout(() => big.classList.add("seen"), 250);
@@ -159,7 +174,7 @@ const QuoteStore = {
     (await QuoteStore.list()).forEach((q) => {
       const li = make("li", "", "<span></span><button type=\"button\" aria-label=\"Delete quote\">×</button>");
       li.firstChild.textContent = q.text;
-      li.lastChild.onclick = async () => { await QuoteStore.remove(q.id); renderList(); };
+      li.lastChild.onclick = async () => { await QuoteStore.remove(q.id); renderList(); deal(); };
       list.append(li);
     });
   }
@@ -175,6 +190,7 @@ const QuoteStore = {
     await QuoteStore.add(text);
     input.value = "";
     renderList();
+    await deal();
     showOne({ text });
   };
 
@@ -253,7 +269,8 @@ const QuoteStore = {
 
   // Title button and layout changes reset everything with a fresh deal
   document.getElementById("homeResetBtn").addEventListener("click", () => { setLens(false); deal(); });
-  wide.addEventListener("change", () => { setLens(false); sheet.hidden = true; });
+  wide.addEventListener("change", () => { setLens(false); sheet.hidden = true; deal(); });
+  addEventListener("storage", (e) => { if (e.key === QuoteStore.key) deal(); }); // another tab
   // The glass and sheet belong to the home page only
   new MutationObserver(() => {
     if (document.body.dataset.view !== "home") { setLens(false); sheet.hidden = true; }

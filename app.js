@@ -101,11 +101,24 @@ function renderEvents() {
   });
 }
 
+// Next milestone tag on the open tin: hover, tap or long-press
+const tag = document.createElement("button");
+tag.type = "button";
+tag.className = "milestone-tag";
+tag.innerHTML = "<b aria-hidden=\"true\">⚑</b><span></span>";
+document.querySelector(".desk-frame").append(tag);
+tag.addEventListener("click", () => tag.classList.toggle("on"));
+tag.addEventListener("contextmenu", (e) => { e.preventDefault(); tag.classList.add("on"); });
+document.getElementById("boxToggleBtn").addEventListener("click", () => tag.classList.remove("on"));
+
 function updateCounters() {
   const next = CONFIG.milestones.find((m) => daysFromToday(m.date) >= 0) || CONFIG.milestones.at(-1);
   const label = `${Math.max(0, daysFromToday(next.date))} days till ${next.label}`;
   document.getElementById("closestEventLabel").textContent = label;
   document.getElementById("nbNext").textContent = `✶ ${label} ✶`;
+
+  tag.lastChild.textContent = label;
+  tag.setAttribute("aria-label", `Next milestone: ${label}`);
 
   // Colour the countdown letter by letter, wrapping only between words
   const days = Math.max(0, daysFromToday(CONFIG.semesterEndDate));
@@ -172,7 +185,15 @@ document.getElementById("eventForm").addEventListener("submit", (e) => {
   e.target.reset();
 });
 
-function setView(viewName) {
+function setView(name) {
+  if (name === document.body.dataset.view) return;
+  if (name === "home") return history.back();
+  history.pushState({ view: name }, "");
+  showView(name);
+}
+addEventListener("popstate", (e) => showView(e.state?.view || "home"));
+
+function showView(viewName) {
   if (viewName === "events") showPage(0); // always starts closed
   document.body.dataset.view = viewName;
   document.querySelectorAll("[data-view-panel]").forEach((panel) => {
@@ -345,7 +366,7 @@ function renderTodos() {
       <input type="checkbox" class="todo-check" aria-label="Done" />`;
     li.querySelector("strong").textContent = item.text;
     li.querySelector("small").textContent =
-      `${item.priority} priority${item.due ? ` · due ${item.due}` : ""}`;
+      `${item.priority} priority${item.due ? ` · due ${shortDate(item.due)}` : ""}`;
     const check = li.querySelector(".todo-check");
     check.checked = Boolean(item.done);
     check.addEventListener("change", () => {
@@ -501,3 +522,18 @@ document.querySelectorAll(".draggable, .home-btn").forEach((el) => {
   el.addEventListener("pointerup", settle);
   el.addEventListener("pointercancel", settle);
 });
+
+// First-visit introduction
+if (!localStorage.getItem("pherns_intro_v1")) {
+  const intro = document.createElement("dialog");
+  intro.className = "intro";
+  intro.innerHTML = `<h2>Welcome to the Hive</h2><ul>
+    <li>Tap the tin to open it, then tap an item. You can drag items around.</li>
+    <li>The countdown pill (or the magnifying glass on big screens) shows quote cards.</li>
+    <li>✉ sends an anonymous message. The disc plays music.</li>
+    <li>Tap the big title to go home.</li></ul><button type="button">Okay</button>`;
+  document.body.append(intro);
+  intro.querySelector("button").onclick = () => intro.close();
+  intro.addEventListener("close", () => { localStorage.setItem("pherns_intro_v1", "1"); intro.remove(); });
+  intro.showModal();
+}

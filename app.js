@@ -112,13 +112,20 @@ tag.addEventListener("contextmenu", (e) => { e.preventDefault(); tag.classList.a
 document.getElementById("boxToggleBtn").addEventListener("click", () => tag.classList.remove("on"));
 
 function updateCounters() {
-  const next = CONFIG.milestones.find((m) => daysFromToday(m.date) >= 0) || CONFIG.milestones.at(-1);
+  const upcoming = CONFIG.milestones.filter((m) => daysFromToday(m.date) >= 0);
+  const list = upcoming.length ? upcoming : [CONFIG.milestones.at(-1)];
+  const next = list[0];
   const label = `${Math.max(0, daysFromToday(next.date))} days till ${next.label}`;
+
   document.getElementById("closestEventLabel").textContent = label;
   document.getElementById("nbNext").textContent = `✶ ${label} ✶`;
 
-  tag.lastChild.textContent = label;
-  tag.setAttribute("aria-label", `Next milestone: ${label}`);
+  // Show all upcoming milestones in the tin box flag tag
+  const allLabels = list
+    .map((m) => `${Math.max(0, daysFromToday(m.date))}d till ${m.label}`)
+    .join(" · ");
+  tag.lastChild.textContent = allLabels;
+  tag.setAttribute("aria-label", `Upcoming milestones: ${allLabels}`);
 
   // Colour the countdown letter by letter, wrapping only between words
   const days = Math.max(0, daysFromToday(CONFIG.semesterEndDate));

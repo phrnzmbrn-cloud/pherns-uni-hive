@@ -1,19 +1,52 @@
-/* Data store: to sync devices later, replace only these three functions.
-   They're async so a cloud database can slot in without other changes. */
+/* Quotes live in Supabase. Paste your two values here (see supabase.sql).
+   While empty, quotes stay on this device. Never paste the secret/service_role key. */
+const SUPABASE_URL = "https://avtebehfmssuyyakrdlo.supabase.co"; // https://xxxx.supabase.co
+const SUPABASE_KEY = "sb_publishable_vNXUTHCrnP2MOtfHQLhG-Q_f2PLjM5C"; // anon or publishable key
+
 const QuoteStore = {
   key: "pherns_quotes_v1",
-  async list() {
+  online: Boolean(SUPABASE_URL && SUPABASE_KEY),
+  cached() {
     try { return JSON.parse(localStorage.getItem(this.key)) || []; }
     catch { return []; }
   },
+  save(all) { localStorage.setItem(this.key, JSON.stringify(all)); },
+  session() { return JSON.parse(localStorage.getItem("pherns_auth") || "null"); },
+  async token(type, body) {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=${type}`, {
+      method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body)
+    });
+    if (!res.ok) { localStorage.removeItem("pherns_auth"); throw new Error("login"); }
+    const s = await res.json();
+    localStorage.setItem("pherns_auth", JSON.stringify({ access: s.access_token, refresh: s.refresh_token, until: Date.now() + (s.expires_in - 60) * 1000 }));
+  },
+  async request(path, options = {}, write = false) {
+    const headers = { apikey: SUPABASE_KEY, "Content-Type": "application/json" };
+    if (write) {
+      let s = this.session();
+      if (!s) throw new Error("login");
+      if (Date.now() > s.until) { await this.token("refresh_token", { refresh_token: s.refresh }); s = this.session(); }
+      headers.Authorization = `Bearer ${s.access}`;
+    }
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...options, headers });
+    if (!res.ok) throw new Error(res.status === 401 || res.status === 403 ? "login" : `Error ${res.status}`);
+    return options.method ? null : res.json();
+  },
+  async list() {
+    if (!this.online) return this.cached();
+    try {
+      const all = (await this.request("quotes?select=id,text&order=created_at")).map((q) => ({ id: `q${q.id}`, text: q.text }));
+      this.save(all);
+      return all;
+    } catch { return this.cached(); } // offline: last copy
+  },
   async add(text) {
-    const all = await this.list();
-    all.push({ id: `q${Date.now()}`, text });
-    localStorage.setItem(this.key, JSON.stringify(all));
+    if (!this.online) return this.save([...this.cached(), { id: `q${Date.now()}`, text }]);
+    await this.request("quotes", { method: "POST", body: JSON.stringify({ text }) }, true);
   },
   async remove(id) {
-    const all = (await this.list()).filter((q) => q.id !== id);
-    localStorage.setItem(this.key, JSON.stringify(all));
+    if (!this.online) return this.save(this.cached().filter((q) => q.id !== id));
+    await this.request(`quotes?id=eq.${id.slice(1)}`, { method: "DELETE" }, true);
   }
 };
 
@@ -29,7 +62,7 @@ const QuoteStore = {
     "What's for you will find you."
   ];
   // Upload assets/cards/card-01.jpg to card-09.jpg (change if you add more)
-  const CARDS = Array.from({ length: 9 }, (_, i) => `./assets/cards/card-0${i + 1}.jpg`);
+  const CARDS = Array.from({ length: 9 }, (_, i) => `./assets/cards/card-${String(i + 1).padStart(2, "0")}.jpg`);
   const wide = matchMedia("(min-width: 768px) and (min-height: 600px)");
 
   // Shuffle bag: nothing repeats until everything has been shown, even after a refresh
@@ -117,7 +150,10 @@ const QuoteStore = {
     <button type="button" class="q-next">Shuffle ✦</button>
     <ul class="q-list"></ul>
     <form class="q-form"><input maxlength="90" placeholder="Write a quote..." aria-label="New quote" required />
-      <button type="submit">Save</button></form></div>`);
+      <button type="submit">Save</button></form>
+    <form class="q-form q-login" hidden><input type="email" placeholder="Owner email" aria-label="Email" required />
+      <input type="password" placeholder="Password" aria-label="Password" required /><button type="submit">Log in</button></form>
+    <output></output></div>`);
   sheet.hidden = true;
   document.body.append(sheet);
   const big = card("big");
@@ -174,10 +210,28 @@ const QuoteStore = {
     (await QuoteStore.list()).forEach((q) => {
       const li = make("li", "", "<span></span><button type=\"button\" aria-label=\"Delete quote\">×</button>");
       li.firstChild.textContent = q.text;
-      li.lastChild.onclick = async () => { await QuoteStore.remove(q.id); renderList(); deal(); };
+      li.lastChild.onclick = async () => {
+        try { await QuoteStore.remove(q.id); await renderList(); await deal(); }
+        catch (err) { fail(err); }
+      };
       list.append(li);
     });
   }
+
+  const login = sheet.querySelector(".q-login");
+  const msg = sheet.querySelector("output");
+  function fail(err) {
+    if (err.message === "login") login.hidden = false;
+    msg.textContent = err.message === "login" ? "Only the owner can change quotes. Log in first." : "Couldn't save. Try again.";
+  }
+  login.onsubmit = async (e) => {
+    e.preventDefault();
+    const [email, password] = login.querySelectorAll("input");
+    try {
+      await QuoteStore.token("password", { email: email.value, password: password.value });
+      password.value = ""; login.hidden = true; msg.textContent = "Logged in. Try again.";
+    } catch { msg.textContent = "Wrong email or password."; }
+  };
 
   sheet.querySelector(".q-next").onclick = () => showOne();
   sheet.querySelector(".q-close").onclick = () => (sheet.hidden = true);
@@ -187,7 +241,8 @@ const QuoteStore = {
     const input = e.target.querySelector("input");
     const text = input.value.trim();
     if (!text) return;
-    await QuoteStore.add(text);
+    try { await QuoteStore.add(text); } catch (err) { return fail(err); }
+    msg.textContent = "";
     input.value = "";
     renderList();
     await deal();

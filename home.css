@@ -421,10 +421,44 @@ body, button, input, select, textarea,
 }
 
 /* Next milestone tag */
-.milestone-tag { position: absolute; z-index: 30; left: 50%; top: 49%; translate: -50% 0; display: flex; gap: 6px; align-items: center; padding: 5px 10px; border: 2px solid #1d4f9e; border-radius: 99px; background: #fffdf8; color: #1236a8; font-weight: 700; font-size: .85rem; white-space: nowrap; cursor: pointer; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
-.milestone-tag span, body:not([data-box="open"]) .milestone-tag { display: none; }
-.milestone-tag.on span, .milestone-tag:focus-visible span { display: inline; }
-@media (hover: hover) { .milestone-tag:hover span { display: inline; } }
+.milestone-tag {
+  position: absolute;
+  z-index: 30;
+  left: 50%;
+  top: 49%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 6px 12px;
+  border: 2px solid #1d4f9e;
+  border-radius: 16px;
+  background: #fffdf8;
+  color: #1236a8;
+  font-weight: 700;
+  font-size: .85rem;
+  white-space: normal;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.milestone-tag span,
+body:not([data-box="open"]) .milestone-tag { display: none; }
+.milestone-tag.on span,
+.milestone-tag:focus-visible span { display: block; }
+@media (hover: hover) { .milestone-tag:hover span { display: block; } }
+
+.milestone-tag .flag-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.milestone-tag .flag-item::before {
+  content: "✦";
+  flex: none;
+}
 
 /* Disc: glow and tilt follow playback, on every screen */
 .disc-btn { transition: transform .5s; }

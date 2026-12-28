@@ -342,7 +342,8 @@ body, button, input, select, textarea,
   body[data-box="open"] #boxImage { transform: translate(-1%, 13%); }
 
   .desk-frame .draggable { width: calc(var(--fw) * .2); }
-  .item-ace, .item-film { --y: 73%; }
+  .item-ace { --x: 4%; --y: 66%; }
+  .item-film { --x: 76%; --y: 66%; }
 
   /* Disc: top right, sized to match the logo */
   .disc-btn {

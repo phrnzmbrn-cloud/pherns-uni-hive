@@ -5,13 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Pherns Uni Hive</title>
   <link rel="stylesheet" href="./styles.css?v=20261227-11" />
-  <link rel="stylesheet" href="./home.css?v=12" />
+  <link rel="stylesheet" href="./home.css?v=13" />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@1,144,700,100,1&family=Cherry+Bomb+One&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Fredoka:wght@400;600&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Nothing+You+Could+Do&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./cards.css?v=4" />
   <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./feedback.css?v=1" />
+  <link rel="stylesheet" href="./feedback.css?v=2" />
 </head>
 <body data-view="home" data-box="closed">
   <!-- Layer 1: Static background -->
@@ -168,35 +167,6 @@
     <img src="./assets/disc.png" alt="" onerror="this.remove()" />
   </button>
   <audio id="bgMusic" preload="none" playsinline></audio>
-
-  <!-- Anonymous Message / Suggestion Box -->
-  <button type="button" class="anon-fab" id="anonFabBtn" aria-label="Anonymous messages" aria-expanded="false" aria-controls="anonModal">
-    ✉
-  </button>
-
-  <div class="anon-modal" id="anonModal" hidden role="dialog" aria-modal="true" aria-labelledby="anonGreeting">
-    <div class="anon-card" id="anonCard">
-      <button type="button" class="anon-close" id="anonCloseBtn" aria-label="Close message box">×</button>
-
-      <div class="anon-note-surface" id="anonNoteSurface">
-        <p class="anon-greeting" id="anonGreeting">Hi! this is phern, leave ur messages and suggestiong here!</p>
-
-        <form class="anon-form" id="anonForm" novalidate>
-          <input type="text" name="website" id="anonTrap" class="anon-trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          <label class="sr-only" for="anonInput">Anonymous message or suggestion</label>
-          <textarea id="anonInput" rows="4" maxlength="400" placeholder="type anonymously..." required></textarea>
-          <div class="anon-meta">
-            <span class="anon-status" id="anonStatus" role="status" aria-live="polite"></span>
-            <button type="submit" class="anon-send" id="anonSendBtn">Send</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="anon-envelope-stage" id="anonEnvelopeStage" aria-hidden="true">
-        <img src="./assets/msg-envelope.png" alt="" class="anon-envelope-img" />
-      </div>
-    </div>
-  </div>
 
   <script src="./app.js?v=20261227-18" defer></script>
   <script src="./cards.js?v=5" defer></script>

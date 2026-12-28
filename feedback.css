@@ -28,3 +28,17 @@
 /* the back of the folded half is blank paper */
 .fb-paper .fb-top > * { animation: fbBlank .7s forwards; }
 @keyframes fbBlank { 45%, 100% { visibility: hidden; } }
+
+/* ===== Media player note: text sits inside the player's white screen ===== */
+.fb-shade { padding: 8px; }
+.fb-stage { width: min(100%, 500px, max(300px, 82vh)); aspect-ratio: 1; }
+.fb-note { gap: 5px; padding: 10% 5% 25% 8%; border-radius: 0; background: url("./assets/note-bg.png") center / 100% 100% no-repeat; }
+.fb-note p { font-size: clamp(.85rem, 3.9vw, 1.15rem); line-height: 1.2; }
+.fb-note label { font-size: .8rem; }
+.fb-note textarea { min-height: 40px; padding: 7px; border-width: 2px; }
+.fb-note [type=submit] { padding: 4px 18px; border-width: 2px; }
+.fb-note output { min-height: 1em; line-height: 1; font-size: .75rem; }
+/* the player's own × closes the note */
+.fb-note .fb-close { top: 1%; right: 2%; width: 8%; aspect-ratio: 1; padding: 0; opacity: 0; }
+.fb-note .fb-close:focus-visible { opacity: .5; }
+.fb-env { left: 14%; right: 14%; aspect-ratio: 488 / 344; }

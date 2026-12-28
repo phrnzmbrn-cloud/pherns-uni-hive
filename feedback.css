@@ -42,3 +42,23 @@
 .fb-note .fb-close { top: 1%; right: 2%; width: 8%; aspect-ratio: 1; padding: 0; opacity: 0; }
 .fb-note .fb-close:focus-visible { opacity: .5; }
 .fb-env { left: 14%; right: 14%; aspect-ratio: 488 / 344; }
+
+/* ===== Send animation: envelope, wind and Joker card ===== */
+.fb-fx { position: fixed; inset: 0; z-index: 980; overflow: hidden; pointer-events: none; display: grid; place-items: center; font-family: "Pixelify Sans", "Courier New", monospace; color: #14284f; }
+.fb-fx > * { grid-area: 1 / 1; }
+.fb-fx .fb-paper { position: fixed; z-index: 6; perspective: 1000px; }
+.ev { position: relative; width: min(320px, 78vw); aspect-ratio: 488 / 344; perspective: 900px; opacity: 0; margin-top: 8vh; }
+.ev > * { position: absolute; inset: 0; }
+.ev-back { z-index: 1; background: #b98582; border-radius: 4px; }
+.ev > .ev-letter { z-index: 2; inset: -20% 10% auto; height: 70%; opacity: 0; background: url("./assets/note-bg.png") top / 100% auto, #fff; border-radius: 6px; }
+.ev-pocket, .ev-flap i { background: url("./assets/envelope.png") center / 100% 100%; }
+.ev-pocket { z-index: 3; clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); }
+.ev > .ev-flap { z-index: 1; transform-origin: top center; transform-style: preserve-3d; }
+.ev-flap i, .ev-flap b { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; clip-path: polygon(0 0, 100% 0, 97% 18%, 59% 68%, 54% 74%, 50% 76%, 46% 74%, 41% 68%, 3% 18%); }
+.ev-flap b { transform: rotateY(180deg); background: linear-gradient(#d9a8a4, #c9948f); }
+.ev > .ev-seal { z-index: 5; inset: 66% auto auto 50%; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #e88aa0, #a83c5c); color: #ffe6ee; font-size: 22px; box-shadow: 0 3px 6px rgba(60, 10, 30, .4); opacity: 0; }
+.fb-fx > .fb-flyer { position: absolute; left: -25vw; will-change: transform; }
+.jk { position: relative; width: min(260px, 66vw); aspect-ratio: 480 / 684; perspective: 1000px; opacity: 0; }
+.jk-face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 16px 36px rgba(0, 0, 0, .4); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.jk-face img { width: 100%; height: 100%; object-fit: cover; }
+.jk-thanks { transform: rotateY(180deg); padding: 24px; border: 6px double #16161a; color: #16161a; text-align: center; font-size: 1.8rem; line-height: 1.35; }

@@ -103,7 +103,8 @@
   // Load the pictures early so nothing pops in half-drawn
   ["envelope", "joker-card"].forEach((n) => { new Image().src = `./assets/${n}.png`; });
   const SPRING = "cubic-bezier(.34, 1.3, .5, 1)";
-  const STRIPS = 7;
+  const STRIPS = 12;
+  const FOLD_EASE = "cubic-bezier(.22, .85, .36, 1)";
 
   // The top half is cut into hinged strips, so it bends like paper instead of a board
   function curlPaper(fx, r) {
@@ -145,36 +146,51 @@
 
     const deg = (a) => ({ transform: `rotateX(${a}deg)` });
     await Promise.all(strips.map((strip, i) => run(strip, i === 0
-      ? [deg(0), deg(-42), deg(-150), { ...deg(-183), offset: .85 }, deg(-178)]
-      : [deg(0), { ...deg(-24), offset: .4 }, { ...deg(-9), offset: .7 }, { ...deg(3), offset: .87 }, deg(0)],
-      1150, { delay: (STRIPS - 1 - i) * 35 })));
+      ? [deg(0), deg(-48), deg(-142), deg(-176), deg(-180)]
+      : [deg(0), { ...deg(-18), offset: .45 }, { ...deg(-6), offset: .78 }, deg(0)],
+      1250, { easing: FOLD_EASE, delay: (STRIPS - 1 - i) * 24 })));
 
     const e = env.getBoundingClientRect();
     const scale = (e.width * 0.8) / r.width;
     const dx = e.left + e.width / 2 - (r.left + r.width / 2);
-    const dy = e.top + e.height * 0.085 - (r.top + r.height / 2) - (r.height / 4) * scale;
+    const dy = e.top + e.height * 0.12 - (r.top + r.height / 2) - (r.height / 4) * scale;
+
+    letter.style.opacity = "0";
+    letter.style.top = "12%";
+    letter.style.height = "56%";
+
     await Promise.all([
-      run(env, [{ opacity: 0, transform: "translateY(90px) scale(.85)" }, { opacity: 1, transform: "none" }], 750, { easing: SPRING }),
-      run(paper, [{ transform: "none" },
-        { transform: `translate(${dx * .6}px, ${dy - 50}px) scale(${(1 + scale) / 2}) rotate(-6deg)`, offset: .55 },
-        { transform: `translate(${dx}px, ${dy}px) scale(${scale}) rotate(0deg)` }], 900)
+      run(env, [
+        { opacity: 0, transform: "translateY(70px) scale(.9)" },
+        { opacity: 1, transform: "translateY(0) scale(1)" }
+      ], 780, { easing: SPRING }),
+      run(paper, [
+        { opacity: 1, transform: "translate(0, 0) scale(1) rotate(0deg)" },
+        { opacity: 1, transform: `translate(${dx * .55}px, ${dy * .65 - 36}px) scale(${(1 + scale) / 2}) rotate(-4deg)`, offset: .58 },
+        { opacity: 0, transform: `translate(${dx}px, ${dy}px) scale(${scale}) rotate(0deg)` }
+      ], 860, { easing: FOLD_EASE }),
+      run(letter, [
+        { opacity: 0, transform: "translateY(-18px) scale(.96)", offset: .45 },
+        { opacity: 1, transform: "translateY(0) scale(1)" }
+      ], 860, { easing: FOLD_EASE })
     ]);
-    await Promise.all([
-      run(letter, [{ opacity: 0 }, { opacity: 1 }], 120),
-      run(paper, [{ opacity: 1 }, { opacity: 0 }], 220)
-    ]);
-    // ends at 60%–97% of the envelope: fully hidden behind the pocket
+    paper.remove();
+
     await run(letter, [
-      { opacity: 1, top: "37.2%", height: "30.3%", transform: "rotateX(0deg)", borderRadius: "6px" },
-      { opacity: 1, top: "48.9%", height: "29.3%", transform: "rotateX(24deg) rotate(-2deg)", borderRadius: "50% 50% 8px 8px / 16% 16% 8px 8px", offset: .35 },
-      { opacity: 1, top: "69.1%", height: "24.5%", transform: "rotateX(-14deg) rotate(1.5deg)", borderRadius: "30% 30% 14px 14px / 10% 10% 14px 14px", offset: .7 },
-      { opacity: 1, top: "79.8%", height: "19.7%", transform: "rotateX(0deg)", borderRadius: "6px" }
-    ], 1100);
-    await run(flap, [deg(180), deg(90)], 320, { easing: "ease-in" });
+      { opacity: 1, transform: "translateY(0%) scaleY(1)" },
+      { opacity: 1, transform: "translateY(52%) scaleY(.92)", offset: .55 },
+      { opacity: 1, transform: "translateY(118%) scaleY(.82)" }
+    ], 820, { easing: "cubic-bezier(.4, 0, .2, 1)" });
+
+    await run(flap, [deg(180), deg(82)], 340, { easing: "cubic-bezier(.4, 0, .8, .6)" });
     flap.style.zIndex = 4;
-    await run(flap, [deg(90), { ...deg(-9), offset: .7 }, deg(0)], 450, { easing: "ease-out" });
+    await run(flap, [deg(82), { ...deg(-5), offset: .76 }, deg(0)], 460, { easing: "cubic-bezier(.22, 1, .36, 1)" });
     slot.hidden = true;
-    await run(seal, [{ opacity: 0, scale: 2.2 }, { opacity: 1, scale: .85, offset: .65 }, { opacity: 1, scale: 1 }], 450, { easing: SPRING });
+    await run(seal, [
+      { opacity: 0, transform: "scale(2)" },
+      { opacity: 1, transform: "scale(.9)", offset: .68 },
+      { opacity: 1, transform: "scale(1)" }
+    ], 420, { easing: SPRING });
     await pause(200);
   }
 

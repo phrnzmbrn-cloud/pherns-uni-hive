@@ -192,9 +192,15 @@
   async function windAway(fx) {
     const W = innerWidth, H = innerHeight;
     const env = fx.querySelector(".ev");
-    const flights = [run(env, path([[0, 0], [-W * .22, H * .12], [W * .2, -H * .2], [W * .95, -H * .5]],
-      (t) => `rotate(${Math.sin(t * 6) * 14}deg) rotateY(${t * 300}deg) scale(${1 - t * .5})`)
-      .map((f) => ({ ...f, opacity: 1 })), 1900, { easing: "cubic-bezier(.4, 0, .7, .7)" })];
+    // A leaf in the wind: steady drift, two layered swells, slow tumbling
+    const leaf = (x0, y0, x1, lift, p, spin, size) => Array.from({ length: 81 }, (_, i) => {
+      const t = i / 80, a = t * Math.PI * 2;
+      const x = x0 + (x1 - x0) * t + Math.sin(a * 1.5 + p) * W * .05;
+      const y = y0 - H * .2 * t + Math.sin(a * 1.2 + p) * lift + Math.sin(a * 2.7 + p * 2) * lift * .3;
+      return { transform: `translate(${x}px, ${y}px) perspective(600px) rotate(${Math.sin(a * 1.4 + p) * 35 + spin * t}deg) rotateX(${Math.sin(a * 1.8 + p) * 50}deg) rotateY(${Math.sin(a * 1.3 + p * 3) * 60}deg) scale(${size})` };
+    });
+    const flights = [run(env, leaf(0, 0, W, H * .12, 0, 90, 1).map((k, i) => i ? k : { transform: "none" })
+      .map((k, i) => ({ ...k, scale: 1 - i / 160, opacity: 1 })), 2600, { easing: "cubic-bezier(.45, 0, .8, .8)" })];
     for (let i = 0; i < 16; i++) {
       const flyer = document.createElement("img");
       flyer.src = "./assets/envelope.png";
@@ -204,10 +210,9 @@
       flyer.style.width = `${size * 100}px`;
       if (size > 1.2) flyer.style.filter = "blur(2px)";
       fx.append(flyer);
-      const y = H * (.15 + Math.random() * .75), wave = H * (.12 + Math.random() * .2), phase = Math.random() * 6;
-      flights.push(run(flyer, path([[0, y], [W * .45, y - wave * 2], [W * .7, y + wave], [W * 1.6, y - wave]],
-        (t) => `rotate(${Math.sin(t * 7 + phase) * 28}deg) rotateY(${Math.sin(t * 5 + phase) * 70}deg) scale(${.8 + Math.sin(t * 3) * .3})`),
-        2900 - size * 600, { delay: i * 85, easing: "linear" }));
+      flights.push(run(flyer, leaf(0, H * (.2 + Math.random() * .75), W * 1.6, H * (.06 + Math.random() * .12),
+        Math.random() * 6, (Math.random() - .5) * 360, 1), 4200 - size * 900 + Math.random() * 500,
+        { delay: i * 90, easing: "linear", fill: "both" }));
     }
     const gust = joker(fx);
     await Promise.all([...flights, gust]);
@@ -230,6 +235,9 @@
       run(front, [{ transform: "rotateY(0deg)" }, { transform: "rotateY(180deg)" }], 900, { easing: SPRING }),
       run(back, [{ transform: "rotateY(-180deg)" }, { transform: "rotateY(0deg)" }], 900, { easing: SPRING })
     ]);
+    const d = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    const stamp = make("jk-stamp", `RECEIVED<small>${d}<br>BAGUIO CITY</small>`, back);
+    await run(stamp, [{ opacity: 0, scale: 2 }, { opacity: 1, scale: .92, offset: .7 }, { opacity: 1, scale: 1 }], 350);
     await pause(1900);
     await run(card, [{ opacity: 1 }, { opacity: 0 }], 400);
   }

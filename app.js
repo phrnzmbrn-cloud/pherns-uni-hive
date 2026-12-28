@@ -120,7 +120,7 @@ function updateCounters() {
   document.getElementById("closestEventLabel").textContent = label;
   document.getElementById("nbNext").textContent = `✶ ${label} ✶`;
 
- // Show all upcoming milestones in the tin box flag tag (one row per milestone)
+  // Show all upcoming milestones in the tin box flag tag (one row per milestone)
   const items = list.map((m) => {
     const span = document.createElement("span");
     span.className = "flag-item";
@@ -403,14 +403,11 @@ document.getElementById("todoAddToggle").addEventListener("click", (e) => {
   e.currentTarget.setAttribute("aria-expanded", String(!form.hidden));
   if (!form.hidden) document.getElementById("todoText").focus();
 });
-document.getElementById("todoForm").addEventListener("submit", () => {
-  document.getElementById("todoFilter").value = "ongoing";
-});
-
 document.getElementById("todoForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const text = document.getElementById("todoText").value.trim();
   if (!text) return;
+  document.getElementById("todoFilter").value = "ongoing";
   state.todos.push({
     id: crypto.randomUUID(),
     text,

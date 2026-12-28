@@ -412,3 +412,10 @@ body, button, input, select, textarea,
 @media (prefers-reduced-motion: reduce) {
   .deco > div { animation: none; transform: rotate(var(--r)); }
 }
+
+.featured-photo-card { margin: 0; }
+
+@media (max-width: 767px), (max-height: 599px) {
+  body:not([data-view="home"]) .hud { position: relative; top: 0; }
+  body:not([data-view="home"]) .stage { padding-bottom: 80px; }
+}

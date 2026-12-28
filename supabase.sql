@@ -10,5 +10,5 @@ alter table quotes enable row level security;
 grant select on quotes to anon, authenticated;
 grant insert, delete on quotes to authenticated;
 create policy "anyone reads" on quotes for select using (true);
-create policy "owner adds" on quotes for insert to authenticated with check (auth.uid() = 'YOUR-USER-UID');
-create policy "owner deletes" on quotes for delete to authenticated using (auth.uid() = 'YOUR-USER-UID');
+create policy "owner adds" on quotes for insert to authenticated with check (auth.uid() = '2282cd1d-9846-4f0a-81ee-f5742014fb28');
+create policy "owner deletes" on quotes for delete to authenticated using (auth.uid() = '2282cd1d-9846-4f0a-81ee-f5742014fb28');
